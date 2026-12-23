@@ -1,10 +1,12 @@
-const CACHE_NAME = "levelup-cache-v162";
+const CACHE_NAME = "levelup-cache-v163";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
   "./style.css",
   "./script.js",
+  "./levelup-game.css",
+  "./levelup-game.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
