@@ -1289,6 +1289,7 @@ function launchDayCompleteAnimation() {
       dayCompleteAnimationRunning = false;
       renderHome();
       applyGeneralBackground();
+      window.levelupShowDailyRewardChest?.();
     }
 
     function switchClickToFinishMode() {
