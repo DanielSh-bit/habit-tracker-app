@@ -1,0 +1,89 @@
+/* Load after style.css. The original flash animation is retained. */
+#homeScreen .home-coins-display {
+  width: auto;
+  min-width: 68px;
+  height: 31px;
+  padding: 0 9px;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(173,124,20,.62);
+  border-radius: 999px;
+  background: linear-gradient(160deg,#fff6cf,#fff);
+  color: #111827;
+  box-shadow: 0 4px 12px rgba(138,94,15,.19), inset 0 1px 0 #fff;
+}
+#profileScreen .profile-screen {display:flex;flex-direction:column;min-height:100dvh;}
+.lu-profile-actions {display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:stretch;margin-top:auto;padding-top:18px;direction:rtl;}
+#profileScreen .lu-profile-actions .profile-name-preview-card {margin:0;padding:16px 8px;min-width:0;overflow:hidden;}
+#profileScreen .profile-name-preview {overflow-wrap:anywhere;font-size:clamp(1.25rem,6vw,2rem);}
+.lu-shop-button {border:1px solid #c5a65a;background:linear-gradient(145deg,#fff6ce,#eccc7e);border-radius:24px;display:grid;place-content:center;gap:2px;color:#392a12;font-weight:900;box-shadow:0 8px 18px #6e531526;cursor:pointer;}
+.lu-shop-button span {font-size:32px;line-height:1;}
+.lu-shop-button small {font-size:13px;}
+.lu-shop-button:active {transform:scale(.97)}
+.lu-life-button {margin-top:15px;padding:10px 14px;border:1px solid #cbd5e1;border-radius:16px;background:#fff9;color:#1e293b;font:inherit;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;}
+.lu-life-button b {margin-inline-start:auto;color:#0e7490;}
+#luShopScreen.active {display:block;min-height:100dvh;background:#f1f4f9;color:#172033;}
+.lu-shop {padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 32px);max-width:640px;box-sizing:border-box;margin:auto;direction:rtl;}
+.lu-shop-header {display:flex;align-items:center;gap:14px;padding:8px 0 20px;}
+.lu-shop-header h1 {margin:0;font-size:2rem;line-height:1.1;font-weight:1000;}
+.lu-shop-header small {color:#64748b;font-weight:800;}
+.lu-back {order:3;background:none;border:none;font-size:28px;font-weight:900;cursor:pointer;color:#172033;}
+.lu-wallet {margin-inline-start:auto;display:flex;gap:6px;align-items:center;border:1px solid #dbb967;border-radius:999px;background:#fff7da;padding:8px 12px;font-weight:900;direction:ltr;}
+.lu-shop-tabs,.lu-rarities,.lu-collection-switch {display:flex;gap:7px;padding:5px;border-radius:16px;background:#e2e8f0;}
+.lu-shop-tabs button,.lu-collection-switch button {flex:1;border:0;background:transparent;border-radius:12px;padding:11px 5px;font:inherit;font-size:14px;font-weight:850;color:#475569;cursor:pointer;}
+.lu-shop-tabs button.active,.lu-collection-switch button.active {background:#fff;color:#111827;box-shadow:0 2px 6px #1e293b1c;}
+.lu-rarities {margin:12px 0;background:transparent;overflow-x:auto;scrollbar-width:none;padding:0;}
+.lu-rarities[hidden] {display:none;}
+.lu-rarities button {flex:0 0 auto;padding:7px 13px;border-radius:999px;border:1px solid #d2dae5;background:#fff;color:#475569;font:inherit;font-size:13px;font-weight:850;cursor:pointer;}
+.lu-rarities button.active {background:#1e293b;color:#fff;border-color:#1e293b;}
+.lu-rarity-section {margin:18px 0;}
+.lu-rarity-section header {display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.lu-rarity-section h2 {margin:0;font-size:17px;}
+.lu-rarity-section header span {font-size:13px;font-weight:800;color:#64748b;direction:ltr;}
+.lu-common {--rarity:#94a3b8;--tint:#f8fafc;}
+.lu-rare {--rarity:#289be6;--tint:#eff6ff;}
+.lu-epic {--rarity:#a855f7;--tint:#faf5ff;}
+.lu-legendary {--rarity:#d8a322;--tint:#fffbeb;}
+.lu-rarity-label {color:#172033;border-inline-start:4px solid var(--rarity);padding-inline-start:8px;}
+.lu-product-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.lu-product {display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;padding:13px 9px 9px;min-width:0;border:1px solid var(--rarity);border-radius:20px;background:linear-gradient(150deg,#fff,var(--tint));box-shadow:0 4px 12px #1f29370b;overflow:hidden;}
+.lu-product b {font-size:14px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+.lu-avatar-preview {display:grid;place-items:center;width:70px;height:70px;border-radius:23px;background:#fff;border:1px solid var(--rarity);font-size:38px;}
+.lu-name-preview {display:grid;place-items:center;min-height:54px;font-size:clamp(14px,4.2vw,22px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box;margin:9px 0;}
+.lu-price {width:100%;border:1px solid #d1ac52;background:#fff0bd;color:#4b3507;border-radius:12px;padding:9px 4px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;}
+.lu-price:disabled {background:#e2e8f0;color:#64748b;border-color:#d1d5db;cursor:default;}
+.lu-feature {display:grid;grid-template-columns:58px minmax(0,1fr) 85px;align-items:center;gap:10px;padding:16px 12px;margin-top:15px;border:1px solid #e5d6a7;border-radius:21px;background:#fffdf5;box-shadow:0 7px 16px #1f293710;}
+.lu-feature-emoji {font-size:42px;text-align:center;}
+.lu-feature h2 {font-size:16px;margin:0 0 5px;}
+.lu-feature p,.lu-feature small {font-size:12px;margin:0;color:#526174;}
+.lu-info {border-radius:18px;background:#fff;padding:16px;margin-top:18px;line-height:1.55;color:#475569;font-size:14px;}
+.lu-info h3 {margin:0 0 8px;color:#1e293b;}
+#luShopStatus {font-size:14px;font-weight:800;color:#047857;padding-top:12px;}
+.lu-collection-switch {margin:10px 0;}
+.lu-collection-item {border-color:var(--rarity)!important;}
+.lu-collection-item:disabled {opacity:.56;}
+.lu-modal {position:fixed;inset:0;display:grid;place-items:center;padding:18px;background:#030712b8;backdrop-filter:blur(6px);z-index:100000;box-sizing:border-box;}
+.lu-modal[hidden] {display:none;}
+.lu-dialog {width:min(100%,380px);max-height:90dvh;overflow:auto;box-sizing:border-box;direction:rtl;text-align:center;padding:28px 18px 18px;color:#172033;background:linear-gradient(145deg,#fff,#fff9e8);border:1px solid #e4c678;border-radius:30px;box-shadow:0 24px 80px #0008;}
+.lu-dialog h2 {margin:0 0 10px;font-size:24px;}
+.lu-dialog p {font-size:15px;color:#49566a;line-height:1.55;margin:10px 0 17px;}
+.lu-main-btn,.lu-secondary-btn {display:block;width:100%;padding:13px;border-radius:15px;border:none;font:inherit;font-weight:900;cursor:pointer;margin-top:8px;}
+.lu-main-btn {background:#172033;color:#fff;}
+.lu-main-btn:disabled {opacity:.4;cursor:default;}
+.lu-secondary-btn {background:#e8edf3;color:#334155;}
+.lu-chest {border:0;background:radial-gradient(circle,#fff3a5 0%,#f6c45566 43%,transparent 70%);width:210px;height:210px;display:grid;place-items:center;margin:0 auto;cursor:pointer;color:#9a6109;}
+.lu-chest span {font-size:100px;filter:drop-shadow(0 0 24px #f6b727);}
+.lu-breath {animation:luBreath 1.6s ease-in-out infinite;}
+@keyframes luBreath {0%,100%{transform:scale(.95)}50%{transform:scale(1.08)}}
+.lu-reward-emoji {font-size:70px;margin-bottom:12px;filter:drop-shadow(0 0 12px #edb951);}
+.lu-mode-note {font-size:14px;line-height:1.55;color:#374151;text-align:center;margin:18px 8px;}
+@media(prefers-reduced-motion:reduce){.lu-breath{animation:none;}}
+@media(min-width:450px){.lu-product-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+
+/* Original illustrated treasure chest: brass edging, dark wood and a gold lock. */
+.lu-chest-art {display:block;position:relative;width:136px;height:108px;filter:drop-shadow(0 8px 10px #643c1977) drop-shadow(0 0 20px #f7c73a);}
+.lu-chest-art i,.lu-chest-art b,.lu-chest-art em {position:absolute;display:block;box-sizing:border-box;}
+.lu-chest-art i {left:3px;right:3px;top:0;height:46px;border:5px solid #e6aa38;border-radius:56px 56px 8px 8px;background:repeating-linear-gradient(90deg,#8d421d 0 29px,#ba6c31 30px 36px,#6b2d16 37px 39px);box-shadow:inset 0 7px 0 #f6c35c8a,inset 0 -6px 0 #613119;}
+.lu-chest-art b {left:0;right:0;top:41px;bottom:2px;border:5px solid #dda739;border-radius:7px 7px 16px 16px;background:repeating-linear-gradient(0deg,#75401f 0 15px,#af602c 16px 28px);box-shadow:inset 8px 0 0 #b47721,inset -8px 0 0 #b47721,inset 0 -6px 0 #5d381c;}
+.lu-chest-art em {top:35px;left:53px;width:30px;height:37px;border:3px solid #875310;border-radius:8px;background:linear-gradient(150deg,#fff3a2,#e8a925);box-shadow:0 3px 3px #512e17;}
+.lu-chest-art em::after {content:"";position:absolute;left:9px;top:10px;width:7px;height:12px;background:#5b350d;border-radius:5px 5px 2px 2px;}
+.lu-protected-day {background:#fef3c7!important;border-color:#d97706!important;}
