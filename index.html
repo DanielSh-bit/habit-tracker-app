@@ -6,7 +6,7 @@
   <title>LevelUp</title>
   <meta name="apple-mobile-web-app-title" content="LevelUp">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="levelup-game.css">
+  <link rel="stylesheet" href="levelup-game.css?v=165">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-512.png">
   <meta name="theme-color" content="#111827">
@@ -46,6 +46,7 @@
       
           <div class="progress-ring-center">
             <strong id="progressPercentValue">0%</strong>
+            <small id="luDayCompleteStatus" hidden></small>
           </div>
         </div>
       
@@ -618,6 +619,15 @@
   </section>
 
   <section class="admin-panel hidden" id="adminPanel">
+    <section class="form-card lu-reminder-admin" id="luReminderAdmin">
+      <h2 class="admin-section-title">התראות יומיות</h2>
+      <div id="luReminderRules"></div>
+      <div class="lu-reminder-actions">
+        <button type="button" id="luRuleAdd">+ התראה</button>
+        <button type="button" id="luRuleSave">שמירה</button>
+      </div>
+      <small id="luRuleStatus" role="status"></small>
+    </section>
     <section class="form-card">
       <h2 class="admin-section-title">שינוי סיסמה</h2>
 
@@ -777,9 +787,10 @@
     </button>
   </nav>
   
-  <script src="script.js"></script>
-  <script src="levelup-game.js"></script>
-  <script src="levelup-reminders.js"></script>
+  <script src="script.js?v=165"></script>
+  <script src="levelup-game.js?v=165"></script>
+  <script src="levelup-reminders.js?v=165"></script>
 </body>
 </html>
+
 
