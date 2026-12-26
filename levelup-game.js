@@ -28,14 +28,26 @@
     ["hourglass","⏳","שעון החול","epic","mystery"],["jewel","💍","טבעת קסם","epic","mystery"],["potion","⚗️","שיקוי","epic","mystery"],
     ["key","🗝️","מפתח סודי","rare","chest"],["mirror","🪞","מראת הסודות","rare","chest"],["eye","🧿","עין השומר","rare","chest"],
     ["portal","🌀","פורטל","epic","chest"],["mosaic","🧩","החלק האחרון","epic","chest"],["disc","💿","דיסק אבוד","epic","chest"],
-    ["blackhole","🕳️","חור שחור","legendary","chest"],["infinity","♾️","אינסוף","legendary","chest"]
+    ["blackhole","🕳️","חור שחור","legendary","chest"],["infinity","♾️","אינסוף","legendary","chest"],
+    ["scroll","📜","מגילה אבודה","rare","mystery"],["lock","🔐","המנעול","rare","mystery"],["chess","♟️","כלי המשחק","rare","mystery"],["umbrella","☂️","המטרייה","rare","mystery"],["radar","📡","אות חסוי","rare","mystery"],["telescope","🔭","הצופה","rare","mystery"],
+    ["candle","🕯️","נר נצחי","epic","mystery"],["shield","🛡️","מגן השומר","epic","mystery"],["trident","🔱","קלשון עתיק","epic","mystery"],["satellite","🛰️","לוויין אבוד","epic","mystery"],["cometstar","💫","הבזק","epic","mystery"],["magnet","🧲","מגנט מסתורי","epic","mystery"],
+    ["note","🎵","צליל אבוד","common","chest"],["bell","🔔","פעמון הנשכחים","common","chest"],["clover","🍀","מזל נסתר","common","chest"],["envelope","✉️","מכתב סודי","common","chest"],["brick","🧱","אבן הפינה","common","chest"],["thread","🧵","חוט הגורל","common","chest"],
+    ["anchor","⚓","העוגן","rare","chest"],["vial","🧪","נסיוב","rare","chest"],["books","📚","ארכיון","rare","chest"],["snow","❄️","פתית נצחי","rare","chest"],
+    ["torii","⛩️","שער הנשכחים","epic","chest"],["castle","🏰","מצודה נסתרת","epic","chest"],["fountain","⛲","מעיין הזמן","epic","chest"],["crystalball","🫧","בועת הזמן","epic","chest"],
+    ["eyeofsight","👁️","העין הנצחית","legendary","chest"],["constellation","✨","אבק כוכבים","legendary","chest"],["cipher","🪬","חותם סודי","legendary","chest"],["lotus","🪷","לוטוס נדיר","legendary","chest"]
   ].map(([id,emoji,label,tier,source])=>({id:"secret-"+id,emoji,label,tier,kind:"avatar",source}));
   const MYSTERY_STYLES = [
     ["ink","Ink","#f1f5f9","#334155","rare","mystery"],["sand","Sand","#fff5dc","#975f19","rare","mystery"],["mist","Mist","#e0f2fe","#50647d","rare","mystery"],
     ["dream","Dream","#ffc4ff","#593399","epic","mystery"],["pulse","Pulse","#34d399","#082f29","epic","mystery"],["obsidian","Obsidian","#b4a7ff","#221737","epic","mystery"],
     ["vault","Vault","#f9e7aa","#585124","rare","chest"],["mirrorink","Mirror Ink","#e0f2fe","#355974","rare","chest"],["phantom","Phantom","#d9f99d","#25372a","rare","chest"],
     ["paradox","Paradox","#fbcfe8","#1e1b4b","epic","chest"],["stardust","Stardust","#fff3a1","#312e81","epic","chest"],["spectrum","Spectrum","#8af6ff","#334155","epic","chest"],
-    ["singularity","Singularity","#fff","#030712","legendary","chest"],["eternity","Eternity","#fef08a","#4a044e","legendary","chest"]
+    ["singularity","Singularity","#fff","#030712","legendary","chest"],["eternity","Eternity","#fef08a","#4a044e","legendary","chest"],
+    ["copper","Copper","#ffe2ad","#78350f","rare","mystery"],["jade","Jade","#bbf7d0","#115e59","rare","mystery"],["frost","Frost","#e0f7ff","#334c70","rare","mystery"],["haze","Haze","#ede9fe","#55516d","rare","mystery"],["ember","Ember","#fed7aa","#7c2d12","rare","mystery"],["sealed","Sealed","#e7e5e4","#44403c","rare","mystery"],
+    ["ciphertext","Cipher","#a5f3fc","#164e63","epic","mystery"],["oracle","Oracle","#fef3c7","#4c1d95","epic","mystery"],["nightfall","Nightfall","#bfdbfe","#172554","epic","mystery"],["echo","Echo","#ddd6fe","#4338ca","epic","mystery"],["specter","Specter","#f5d0fe","#3b0764","epic","mystery"],["rune","Rune","#bbf7d0","#14532d","epic","mystery"],
+    ["paper","Paper","#5f4630","#faf0d9","common","chest"],["dusk","Dusk","#fee2e2","#7c526b","common","chest"],["rain","Rain","#dbeafe","#3e597d","common","chest"],["pearl","Pearl","#57465a","#f3e8ff","common","chest"],["clay","Clay","#fdf2db","#915d43","common","chest"],["moss","Moss","#ecfccb","#3f6212","common","chest"],
+    ["artifact","Artifact","#fde68a","#713f12","rare","chest"],["secretcode","Secret Code","#d1fae5","#0d3a39","rare","chest"],["northstar","North Star","#e0f2fe","#1e3a8a","rare","chest"],["silverveil","Silver Veil","#f1f5f9","#52525b","rare","chest"],
+    ["afterglow","Afterglow","#fce7f3","#9d174d","epic","chest"],["timeless","Timeless","#fef9c3","#52525b","epic","chest"],["enigma","Enigma","#c4b5fd","#111827","epic","chest"],["spectral","Spectral","#a7f3d0","#312e81","epic","chest"],
+    ["zenith","Zenith","#fff7ed","#7c2d12","legendary","chest"],["nullstar","Null Star","#e9d5ff","#160b2e","legendary","chest"],["genesis","Genesis","#fef08a","#163a36","legendary","chest"],["timekeeper","Timekeeper","#fff","#26304e","legendary","chest"]
   ].map(([id,label,fg,bg,tier,source])=>({id:"secret-"+id,label,fg,bg,tier,kind:"name",className:"name-style-secret-"+id,source}));
   AVATARS.push(...MYSTERY_AVATARS); STYLES.push(...MYSTERY_STYLES);
   const CATALOG = [...AVATARS,...STYLES];
@@ -91,12 +103,12 @@
     try {const d=JSON.parse(localStorage.getItem(DAILY_COIN_DATA_KEY)||"{}");return d&&typeof d==="object"&&!Array.isArray(d)?d:{};}catch{return {};}
   }
   function itemSuccess(item,date){
-    if(item.type==="limit")return date<getTodayKey()&&item.reported===true&&item.value!==null&&Number(item.value)<=Number(item.target);
+    if(item.type==="limit")return (date>=LIMIT_LIVE_FROM||item.reported===true)&&Number(item.value||0)<=Number(item.target);
     return Number(item.value)>=Number(item.type==="yesno"?1:item.target);
   }
   function snapshotEarned(day,date){
     if(!day.goals.length)return 0;
-    const total=day.goals.reduce((sum,item)=>sum+(item.type==="limit"?(itemSuccess(item,date)?1:0):
+    const total=day.goals.reduce((sum,item)=>sum+(item.type==="limit"?(date<getTodayKey()&&itemSuccess(item,date)?1:0):
       Math.min(1,Math.max(0,Number(item.value)/(item.type==="yesno"?1:Number(item.target)||1)))),0);
     return Math.floor(DAILY_COIN_BUDGET*total/day.goals.length+1e-9);
   }
@@ -106,7 +118,7 @@
     for(const date of Object.keys(data).sort()){
       const day=data[date];
       if(date>=today||!Array.isArray(day?.goals)||!day.goals.some(g=>g.type==="limit")||Object.hasOwn(v.limitSettled,date))continue;
-      // Previous day's snapshot is frozen. Missing reports are not successes.
+      // Previous day snapshot is frozen; new live limits default to zero.
       for(const item of day.goals){
         const goal=goals.find(g=>g.id===item.id);
         if(!goal)continue;
@@ -118,7 +130,8 @@
       v.awards[date]=Math.max(paid,earned);
       const full=snapshotSuccess(day,date)&&rawSuccess(date);
       v.limitSettled[date]=full;
-      if(full&&!v.daily[date])v.daily[date]={status:"pending",overnight:true,animated:false};
+      if(full&&(!v.daily[date]||v.daily[date].status==="pending"))v.daily[date]={status:"pending",overnight:true,animated:false};
+      if(!full&&v.daily[date]?.status==="pending")delete v.daily[date];
       changed=true;
     }
     if(changed)commit(v);
@@ -150,6 +163,8 @@
   };
   function originalDay(date,snapshots=null,v=state()){
     if(Object.hasOwn(v.limitSettled,date))return v.limitSettled[date];
+    // Today's receipt may lag behind the live count during a UI event.
+    if(date===getTodayKey()&&hasActiveLimit(date))return rawSuccess(date);
     const snap=(snapshots||readSnapshots())[date];
     if(snap&&Array.isArray(snap.goals)&&snap.goals.length){
       if(snap.goals.some(g=>g.type==="limit"))return snapshotSuccess(snap,date)&&rawSuccess(date);
@@ -199,17 +214,19 @@
   }
   function dailyEligible(){
     const d=getDailyCoinState().day;
-    return snapshotSuccess(d,getTodayKey())&&rawSuccess(getTodayKey());
+    return !hasActiveLimit()&&snapshotSuccess(d,getTodayKey())&&rawSuccess(getTodayKey());
   }
   function queueDaily(){
     const today=getTodayKey();
     if(dailyEligible()&&!state().daily[today]) change(v=>{v.daily[today]={status:"pending"};});
   }
   scheduleDayCompleteAnimation=function(delay){
+    if(hasActiveLimit())return;
+    if(!dayCompleteAnimationRunning)levelupAnimationDay=null;
     queueDaily();
     return oldSchedule(delay);
   };
-  function pendingDay(){return Object.keys(state().daily).sort().find(k=>state().daily[k].status==="pending");}
+  function pendingDay(){const records=state().daily;return Object.keys(records).sort().find(k=>records[k].status==="pending"&&(k!==getTodayKey()||!hasActiveLimit()));}
   function modal(content){
     let o=$("luGameModal");
     if(!o){
@@ -235,10 +252,10 @@
     if(!day)return;
     const record=state().daily[day];
     if(record.overnight&&!record.animated&&day===dateAdd(getTodayKey(),-1)){
-      change(v=>{v.daily[day].animated=true;});oldSchedule(350);return;
+      change(v=>{v.daily[day].animated=true;});levelupAnimationDay=day;oldSchedule(350);return;
     }
-    const dayLabel=day===getTodayKey()?"תיבת היום מחכה לך":"תיבת הפרס של "+day;
-    modal('<h2>כל הכבוד!</h2><p>'+escapeHtml(dayLabel)+'</p><button class="lu-chest lu-breath" id="luOpenDaily" aria-label="פתח תיבת פרס">'+CHEST_ART+'</button><p>לחץ לפתיחה</p>');
+    const dayLabel=day===getTodayKey()?"תיבת היום":"תיבת "+day;
+    modal('<h2>כל הכבוד!</h2><p>'+escapeHtml(dayLabel)+'</p><button class="lu-chest lu-breath" id="luOpenDaily" aria-label="פתח תיבת פרס">'+CHEST_ART+'</button>');
     $("luOpenDaily").onclick=()=>{
       let result=null;
       change(v=>{if(v.daily[day]?.status!=="pending")return;result=reward(v,"daily");v.daily[day]={status:"claimed",result};});
@@ -274,7 +291,7 @@
   }
   function openLife(){
     const v=state();
-    modal('<div class="lu-reward-emoji">🛟</div><h2>גלגלי הצלה: '+v.lives+'/2</h2><p>אפשר להציל את הרצף האישי של אתמול (אם היה רצף קודם). לא משלים את המשימות, לא מעניק כסף או תיבה, ולא נחשב ב־Team, Survivor או Risk.</p><button id="luRescue" class="lu-main-btn" '+(canRescue(v)?"":"disabled")+'>הצל את הרצף של אתמול</button><button id="luLifeClose" class="lu-secondary-btn">סגור</button>');
+    modal('<div class="lu-reward-emoji">🛟</div><h2>גלגלי הצלה: '+v.lives+'/2</h2><p>הצלת הרצף האישי בלבד</p><button id="luRescue" class="lu-main-btn" '+(canRescue(v)?"":"disabled")+'>הצל את הרצף של אתמול</button><button id="luLifeClose" class="lu-secondary-btn">סגור</button>');
     $("luLifeClose").onclick=closeModal;
     $("luRescue").onclick=()=>{
       let done=false;
@@ -295,13 +312,13 @@
   }
   const CHEST_PRICE=280, LIFE_PRICE=320;
   function buyChest(){
-    modal('<h2>תיבת מזל</h2><p>מחיר: 🪙 '+CHEST_PRICE+'</p><p>20% כסף (70–130), 15% גלגל הצלה, 32.5% עיצוב שם, 32.5% דמות. כאשר סוג הפרס אינו זמין, יתקבל כסף במקום. אין כפילויות.</p><button id="luChestBuy" class="lu-main-btn">קנה ופתח</button><button id="luChestCancel" class="lu-secondary-btn">ביטול</button>');
+    modal('<h2>תיבת מזל</h2><p>מחיר: 🪙 '+CHEST_PRICE+'</p><details class="lu-odds"><summary>סיכויי פרסים</summary><p>כסף 20% · הצלה 15% · שם 32.5% · דמות 32.5%</p><small>כסף: 70–130. פרס לא זמין מוחלף בכסף.</small></details><button id="luChestBuy" class="lu-main-btn">קנה ופתח</button><button id="luChestCancel" class="lu-secondary-btn">ביטול</button>');
     $("luChestCancel").onclick=closeModal;
     $("luChestBuy").onclick=()=>{
       let result=null;
       change(v=>{if(v.balance<CHEST_PRICE||getUserLevel()<3)return;v.balance-=CHEST_PRICE;result=reward(v,"shop");});
       if(!result){closeModal();renderShop();return;}
-      modal('<h2>תיבת מזל</h2><button id="luChestReveal" class="lu-chest lu-breath" aria-label="פתח את הפרס">'+CHEST_ART+'</button><p>הפרס כבר נשמר בחשבון.</p>');
+      modal('<h2>תיבת מזל</h2><button id="luChestReveal" class="lu-chest lu-breath" aria-label="פתח את הפרס">'+CHEST_ART+'</button>');
       $("luChestReveal").onclick=()=>showReward(result);
       syncPlayer();
     };
@@ -315,7 +332,7 @@
     const t=TIERS.find(x=>x.id===tier);
     const pool=v=>CATALOG.filter(x=>x.source==="mystery"&&x.kind===kind&&x.tier===tier&&eligible(x)&&!owned(x,v));
     if(!t||!pool(state()).length||state().balance<t.price)return;
-    modal('<div class="lu-mystery-reveal">?</div><h2>פריט מסתורי · '+t.label+'</h2><p>הפריט ייחשף רק לאחר הרכישה. מובטח פריט חדש מסוג '+(kind==="avatar"?"דמות":"עיצוב שם")+' מהנדירות שבחרת. מחיר: 🪙 '+t.price+'</p><button id="luMysteryConfirm" class="lu-main-btn">קנה וחשוף</button><button id="luMysteryCancel" class="lu-secondary-btn">ביטול</button>');
+    modal('<div class="lu-mystery-reveal">?</div><h2>פריט מסתורי · '+t.label+'</h2><p>🪙 '+t.price+' · ללא כפילות</p><button id="luMysteryConfirm" class="lu-main-btn">קנה וחשוף</button><button id="luMysteryCancel" class="lu-secondary-btn">ביטול</button>');
     $("luMysteryCancel").onclick=closeModal;
     $("luMysteryConfirm").onclick=()=>{
       let result=null;
@@ -329,14 +346,14 @@
     };
   }
   function renderMysteryShop(v,level){
-    $("luShopBody").innerHTML='<section class="lu-info"><h3>אוסף המסתורין</h3><p>כאן קונים פריט מפתיע מובטח ללא כפילות. פריטי תיבה בלעדיים אינם נמכרים כלל. אחרי הגילוי הפריט נשמר באוסף שלך.</p></section>'+["rare","epic"].map(tier=>{
+    $("luShopBody").innerHTML=''+["rare","epic"].map(tier=>{
       const t=TIERS.find(x=>x.id===tier);
       return '<section class="lu-rarity-section"><header><h2 class="lu-rarity-label lu-'+tier+'">'+t.label+'</h2><span>Lv '+t.level+'+</span></header><div class="lu-product-grid">'+["avatar","name"].map(kind=>{
         const pool=CATALOG.filter(x=>x.source==="mystery"&&x.kind===kind&&x.tier===tier);
         const left=pool.filter(x=>!owned(x,v)).length;
         return '<article class="lu-product lu-'+tier+'"><span class="lu-mystery-card">?</span><b>'+(kind==="avatar"?"דמות מסתורית":"שם מסתורי")+'</b><small>'+left+'/'+pool.length+' לגילוי</small><button class="lu-price" data-mystery-kind="'+kind+'" data-mystery-tier="'+tier+'" '+(!left||level<t.level||v.balance<t.price?"disabled":"")+'>'+(!left?"✓ אוסף מלא":level<t.level?"🔒 Lv "+t.level:"🪙 "+t.price)+'</button></article>';
       }).join("")+'</div></section>';
-    }).join("")+'<section class="lu-info"><h3>בלעדי לתיבות</h3><p>ישנם עוד 16 פריטים סודיים שאינם נמכרים בחנות. תיבות עשויות לחשוף אותם, בהתאם לרמתך ולפריטים שנותרו לך לגלות.</p></section>';
+    }).join("")+'<section class="lu-info lu-secret-teaser"><b>🔒 בלעדי לתיבות</b><span>'+CATALOG.filter(x=>x.source==="chest"&&!owned(x,v)).length+' לגילוי</span></section>';
     $("luShopBody").querySelectorAll("[data-mystery-kind]").forEach(b=>b.onclick=()=>buyMystery(b.dataset.mysteryKind,b.dataset.mysteryTier));
   }
   function renderShop(){
@@ -350,7 +367,7 @@
     $("luShopStatus").textContent=v.balance<0?"יתרה לתשלום מקנסות: "+(-v.balance):"";
     if(shopCategory==="mystery"){renderMysteryShop(v,level);return;}
     if(shopCategory==="chest"){
-      $("luShopBody").innerHTML='<section class="lu-feature"><div class="lu-feature-emoji">🎁</div><div><h2>תיבת מזל</h2><p>20% כסף · 15% הצלה · 65% פריט</p><small>רמה 3 ומעלה · ללא פריטים כפולים</small></div><button class="lu-price" id="luBuyChest" '+(level<3||v.balance<CHEST_PRICE?"disabled":"")+'>🪙 '+CHEST_PRICE+'</button></section><section class="lu-feature"><div class="lu-feature-emoji">🛟</div><div><h2>גלגל הצלה</h2><p>במלאי: <b id="luShopLives">'+v.lives+'/2</b></p><small>שימוש להצלת הרצף האישי</small></div><button class="lu-price" id="luBuyLife" '+(level<3||v.balance<LIFE_PRICE||v.lives>=2?"disabled":"")+'>🪙 '+LIFE_PRICE+'</button></section><section class="lu-info"><h3>תיבה יומית חינם</h3><p>בסיום יום מוצלח עם משימות פעילות: 60% כסף (15–30), 12% הצלה, 14% שם, 14% דמות. פריטים בהתאם לרמה; כשאין פריט זמין או שמלאי ההצלה מלא, מקבלים כסף.</p><p>בעת קבלת פריט: 15% בתיבה היומית או 25% בתיבת מזל לבחור מקבוצת הפריטים הבלעדיים לתיבות, כאשר זמינים. אם הקבוצה ריקה, נבחר פריט מהקבוצה הזמינה. נדירות: משקלים 60 / 28 / 10 / 2. מטבעות משחק בלבד.</p></section>';
+      $("luShopBody").innerHTML='<section class="lu-feature"><div class="lu-feature-emoji">🎁</div><div><h2>תיבת מזל</h2><p>20% כסף · 15% הצלה · 65% פריט</p><small>רמה 3 ומעלה · ללא פריטים כפולים</small></div><button class="lu-price" id="luBuyChest" '+(level<3||v.balance<CHEST_PRICE?"disabled":"")+'>🪙 '+CHEST_PRICE+'</button></section><section class="lu-feature"><div class="lu-feature-emoji">🛟</div><div><h2>גלגל הצלה</h2><p>במלאי: <b id="luShopLives">'+v.lives+'/2</b></p><small>שימוש להצלת הרצף האישי</small></div><button class="lu-price" id="luBuyLife" '+(level<3||v.balance<LIFE_PRICE||v.lives>=2?"disabled":"")+'>🪙 '+LIFE_PRICE+'</button></section><details class="lu-info lu-odds"><summary>סיכויי פרסים</summary><p>יומית: כסף 60% (15–30) · הצלה 12% · שם 14% · דמות 14%</p><p>סיכוי לפריט בלעדי מתוך פרס פריט: יומית 15% · מזל 25%, בכפוף לזמינות ולרמה.</p><small>משקלי נדירות: 60 / 28 / 10 / 2. פרס לא זמין מוחלף בכסף.</small></details>';
       $("luBuyChest").onclick=buyChest;$("luBuyLife").onclick=buyLife;return;
     }
     $("luShopBody").innerHTML=TIERS.filter(t=>filter==="all"||filter===t.id).map(t=>{
@@ -386,7 +403,7 @@
         b.className=(mode==="avatar"?"avatar-level-item":"name-style-item")+" lu-collection-item "+(hidden?"lu-hidden-item":"lu-"+item.tier);
         b.classList.toggle("selected",mode==="avatar"?v.avatar===item.id:getSelectedNameStyleId()===item.id);
         b.disabled=!has;
-        if(hidden)b.innerHTML='<strong>?</strong><small>'+(item.source==="chest"?"בלעדי לתיבות":"מסתורי")+'</small>';
+        if(hidden)b.innerHTML='<strong>?</strong><small>'+(item.source==="chest"?"🎁":"🔒")+'</small>';
         else{
           b.innerHTML=mode==="avatar"?'<strong>'+item.emoji+'</strong><span>'+escapeHtml(item.label)+'</span>':'<span class="name-style-preview '+item.className+'">'+escapeHtml(getPlayerName()||"משתמש")+'</span><small>'+escapeHtml(item.label)+'</small>';
           if(!has)b.innerHTML+='<small>🔒</small>';
@@ -478,14 +495,14 @@
     $("riskRewardAmount").textContent=String(a.gain);$("riskPenaltyAmount").textContent=String(a.stake);
     $("riskProgressValue").textContent=(r?r.progress:0)+"/"+d;
     let msg=$("luRiskNote");if(!msg){msg=document.createElement("p");msg.id="luRiskNote";msg.className="lu-mode-note";$("riskScreen").querySelector(".team-layout").append(msg);}
-    msg.textContent=r?"ההתחייבות מתחילה ב־"+r.start+". המשימות נסגרות בסוף כל יום.":(v.riskNotice||"ההתחייבות ננעלת מראש. מתחילים מחר; כישלון ביום אחד מסיים את האתגר.");
+    msg.textContent=r?"התחלה: "+r.start:(v.riskNotice||"מתחילים מחר");
   }
   initializeRiskScreen=function(){
     $("riskMinusButton").onclick=()=>{change(v=>{if(!v.risk)v.riskDays=Math.max(5,v.riskDays-1);});renderRisk();};
     $("riskPlusButton").onclick=()=>{change(v=>{if(!v.risk)v.riskDays=Math.min(99,v.riskDays+1);});renderRisk();};
     $("riskStartButton").onclick=()=>{
       const v=state(),days=v.riskDays,a=riskAmounts(days);
-      modal('<h2>Risk · '+days+' ימים</h2><p>התחלה מחר. ינוכו '+a.stake+' מטבעות עכשיו. בהצלחה יוחזר הסכום ובנוסף '+a.gain+' מטבעות. בכישלון הסכום לא יוחזר.</p><button class="lu-main-btn" id="luRiskConfirm">התחל</button><button class="lu-secondary-btn" id="luRiskCancel">ביטול</button>');
+      modal('<h2>Risk · '+days+' ימים</h2><p>מחר · התחייבות: 🪙 '+a.stake+' · רווח: 🪙 '+a.gain+'<br>בכישלון ההתחייבות לא תוחזר.</p><button class="lu-main-btn" id="luRiskConfirm">התחל</button><button class="lu-secondary-btn" id="luRiskCancel">ביטול</button>');
       $("luRiskCancel").onclick=closeModal;
       $("luRiskConfirm").onclick=()=>{
         change(s=>{if(s.risk||s.balance<a.stake)return;const start=dateAdd(getTodayKey(),1);s.balance-=a.stake;s.risk={days,...a,start,next:start,progress:0};s.riskNotice="";});
@@ -532,7 +549,7 @@
       shared=await response.json();sharedError="";
       const before=getUserCoins();applyEvents();
       if(before!==getUserCoins())await pushPlayer();
-    }catch(err){sharedError="לא ניתן לסנכרן כרגע. הנתונים המקומיים נשמרו.";console.warn("LevelUp game sync",err);}
+    }catch(err){sharedError="ממתין לסנכרון";console.warn("LevelUp game sync",err);}
     renderShared();
   }
   syncPlayer=function(){
@@ -556,8 +573,8 @@
       let msg=$("lu"+mode+"Note");
       if(!msg){msg=document.createElement("p");msg.id="lu"+mode+"Note";msg.className="lu-mode-note";screen.querySelector(".team-layout").append(msg);}
       const r=shared?.[mode];
-      msg.textContent=sharedError||(r?("הסבב מתחיל ב־"+r.start_day+". תוצאות ימים נסגרות לאחר חצות, עם יום חסד לסנכרון."): "ממתינים לפחות לשני משתתפים שעדכנו את האפליקציה.");
-      if(r&&!(r.members||[]).some(x=>x.id===me))msg.textContent+=" ההשתתפות שלך תתחיל בסבב הבא.";
+      msg.textContent=sharedError||(r?("תחילת סבב: "+r.start_day): "ממתינים למשתתפים");
+      if(r&&!(r.members||[]).some(x=>x.id===me))msg.textContent+=" · בסבב הבא";
     }
     const t=shared?.team;
     const due=(shared?.events||[]).filter(e=>e.mode==="team"&&Number(e.delta)>0&&!v.applied.includes(String(e.id))).reduce((s,e)=>s+Number(e.delta),0);
@@ -573,7 +590,7 @@
     }
     const current=shared?.survivor;
     const s=(current&&current.start_day>getTodayKey()&&shared?.last_survivor)?shared.last_survivor:current;
-    if(s&&s!==current && $("lusurvivorNote")) $("lusurvivorNote").textContent="הסבב הקודם הסתיים; הסבב הבא יתחיל ב־"+current.start_day+".";
+    if(s&&s!==current && $("lusurvivorNote")) $("lusurvivorNote").textContent="הסבב הבא: "+current.start_day+".";
     text("survivorCurrentProgress",s?.progress??0);text("survivorFirstPrize",450);text("survivorSecondPrize",250);text("survivorThirdPrize",120);
     const eliminated=s?.eliminated||{};
     list("survivorCompetitorsList",(s?.members||[]).filter(x=>!(x.id in eliminated)).map(x=>x.name));
@@ -592,7 +609,7 @@
     const today=getTodayKey();
     if(today===lastDay)return;
     lastDay=today;
-    updateDailyCoins();updateAppBadge();
+    updateDailyCoins();updateAppBadge();syncPlayer();
     if(currentScreenId==="goalScreen"&&getCurrentGoal())openGoal(currentGoalId,false);
     else if(currentScreenId==="dailyCalendarScreen")renderDailyCalendar();
     else if(currentScreenId==="goalInfoScreen")renderGoalInfo();
@@ -612,4 +629,5 @@
   setInterval(()=>{if(!document.hidden&&getPlayerName()){checkDayRollover();syncPlayer();if(currentScreenId==="riskScreen")renderRisk();}},60000);
   setInterval(()=>{if(!document.hidden)checkDayRollover();},1000);
 })();
+
 
