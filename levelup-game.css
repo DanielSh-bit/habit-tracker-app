@@ -128,3 +128,51 @@
 .modern-goal-card.lu-limit-detail {height:auto!important;min-height:min(560px,calc(100dvh - 160px))!important;max-height:none!important;overflow:auto!important;}
 .modern-goal-card.lu-limit-detail .simple-goal-header {margin-bottom:8px!important;}
 .lu-limit-detail-body {flex:1;min-width:0;box-sizing:border-box;}
+
+
+/* v165 — live limit, compact status and reminder management */
+#luDayCompleteStatus {display:block;font-size:10px;font-weight:800;white-space:nowrap;line-height:1.15;color:inherit;margin-top:1px;}
+#luDayCompleteStatus[hidden]{display:none!important;}
+#homeScreen .lu-limit-card.lu-limit-pending{background:linear-gradient(135deg,#f8fafc,#dcfce7);border-color:#9acba9;}
+.lu-limit-pending .lu-limit-status{color:#166534;}
+#homeScreen .lu-limit-pending .lu-limit-action{background:#c1ebd0;color:#166534;}
+#homeScreen .lu-limit-failed .lu-limit-action{background:#f8c9c9;color:#991b1b;}
+.lu-limit-pending .lu-limit-state{background:#dcfce7;border-color:#9acba9;color:#166534;}
+.lu-live-limit-counter{font-size:32px;direction:ltr;margin:28px 0 18px;display:flex;justify-content:center;align-items:baseline;gap:5px;}
+.lu-live-limit-counter strong{font-size:64px;font-variant-numeric:tabular-nums;line-height:1;}
+.lu-live-limit-counter span{color:#64748b;font-weight:700;}
+.lu-limit-failed .lu-live-limit-counter strong{color:#b91c1c;}
+.lu-limit-controls{display:flex;direction:ltr;gap:16px;justify-content:center;}
+.lu-limit-controls button{display:grid;place-items:center;width:72px;height:62px;border:0;border-radius:18px;background:#e2e8f0;color:#172033;font-size:32px;font-weight:800;cursor:pointer;}
+.lu-limit-controls #luLimitPlus{background:#2665d5;color:white;}
+.lu-limit-controls button:disabled{opacity:.35;cursor:default;}
+.lu-odds summary{cursor:pointer;font-weight:700;font-size:14px;}
+.lu-odds p,.lu-odds small{font-size:12px;line-height:1.5;}
+.lu-secret-teaser{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.lu-secret-teaser span{font-size:12px;}
+.lu-reminder-admin{direction:rtl;}
+#luReminderRules{display:grid;gap:10px;}
+.lu-rule-card{display:grid;gap:8px;border:1px solid #c6d1e2;background:#f8fafc;border-radius:14px;padding:11px;color:#172033;}
+.lu-rule-head{display:flex;align-items:center;gap:9px;}
+.lu-rule-card input[type=time],.lu-rule-card select,.lu-rule-card textarea{box-sizing:border-box;min-width:0;font:inherit;background:white;color:#172033;border:1px solid #cbd5e1;border-radius:9px;padding:8px;}
+.lu-rule-card input[type=time]{width:112px;direction:ltr;}
+.lu-rule-card select,.lu-rule-card textarea{width:100%;font-size:14px;resize:vertical;}
+.lu-rule-card .lu-rule-toggle{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px;margin:0;}
+.lu-rule-card .lu-rule-toggle input{width:auto;margin:0;accent-color:#2563eb;}
+.lu-rule-card .lu-rule-delete{margin:0 0 0 auto;background:#fee2e2;color:#991b1b;border:none;border-radius:9px;min-width:32px;height:34px;padding:3px 8px;cursor:pointer;}
+.lu-reminder-actions{display:flex;gap:8px;margin-top:12px;}
+.lu-reminder-actions button{flex:1;min-width:0;border:0;border-radius:11px;padding:10px;font-weight:800;background:#e2e8f0;color:#172033;}
+#luRuleSave{background:#2563eb;color:#fff;}
+.lu-reminder-actions button:disabled{opacity:.5;}
+#luRuleStatus{display:block;text-align:center;margin:8px 0 0;min-height:1em;}
+.lu-no-rules{font-size:14px;text-align:center;color:#64748b;}
+#homeProgressRing .progress-ring-center{flex-direction:column;gap:1px;}
+#luDayCompleteStatus.lu-provisional{color:#946000;}
+#homeScreen .lu-limit-card.lu-limit-pending{background:linear-gradient(135deg,#f8fafc,#dcfce7)!important;border:1px solid #9acba9!important;}
+#homeScreen .lu-limit-card.lu-limit-failed{background:linear-gradient(135deg,#fff,#fee2e2)!important;border:1px solid #e89090!important;}
+#homeScreen .lu-limit-card.lu-limit-off{background:#e9edf3!important;border:1px solid #cbd5e1!important;}
+#homeScreen .lu-limit-pending .lu-limit-action{background:#c1ebd0!important;color:#166534!important;}
+#homeScreen .lu-limit-failed .lu-limit-action{background:#f8c9c9!important;color:#991b1b!important;}
+.lu-rule-card input,.lu-rule-card select{margin-top:0;}
+.lu-rule-card .lu-rule-delete{width:auto;flex:0 0 34px;font-size:16px;}
+.lu-rule-card .lu-rule-toggle input{width:16px;height:16px;padding:0;}
