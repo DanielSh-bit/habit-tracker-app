@@ -87,3 +87,44 @@
 .lu-chest-art em {top:35px;left:53px;width:30px;height:37px;border:3px solid #875310;border-radius:8px;background:linear-gradient(150deg,#fff3a2,#e8a925);box-shadow:0 3px 3px #512e17;}
 .lu-chest-art em::after {content:"";position:absolute;left:9px;top:10px;width:7px;height:12px;background:#5b350d;border-radius:5px 5px 2px 2px;}
 .lu-protected-day {background:#fef3c7!important;border-color:#d97706!important;}
+
+
+/* Avoidance / daily upper-bound challenges. No success color before midnight. */
+#homeScreen .lu-limit-card {background:linear-gradient(135deg,#f8fafc,#fff5d9);border:1px solid #d9b85e;display:flex;align-items:center;gap:8px;overflow:hidden;}
+#homeScreen .lu-limit-card .goal-title {flex:1;min-width:0;}
+#homeScreen .lu-limit-card h2 {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lu-limit-status {display:block;font-size:12px;line-height:1.3;color:#805b13;margin-top:3px;font-weight:750;}
+.lu-limit-count {display:flex;align-items:baseline;direction:ltr;white-space:nowrap;flex-shrink:0;color:#3b3222;}
+.lu-limit-count b {font-size:20px}.lu-limit-count small {font-size:12px}
+#homeScreen .lu-limit-card .lu-limit-action {background:#f5d880;color:#604009;font-size:23px;flex-shrink:0;}
+#homeScreen .lu-limit-failed {background:linear-gradient(135deg,#fff,#fee2e2);border-color:#e89090;}
+.lu-limit-failed .lu-limit-status {color:#b91c1c;}
+#homeScreen .lu-limit-off {background:#e9edf3;border-color:#cbd5e1;}
+.lu-limit-off .lu-limit-status {color:#64748b;}
+#homeScreen .lu-limit-unreported {border-style:dashed;}
+.lu-limit-detail {overflow:visible;}
+.lu-limit-detail-body {padding:20px 12px;color:#172033;text-align:center;line-height:1.55;}
+.lu-limit-state {display:flex;gap:8px;align-items:center;justify-content:center;background:#fff4d3;border:1px solid #e4c678;border-radius:18px;padding:12px;color:#805b13;}
+.lu-limit-failed .lu-limit-state {background:#fee2e2;border-color:#e89090;color:#991b1b;}
+.lu-limit-off .lu-limit-state {background:#e9edf3;border-color:#cbd5e1;color:#475569;}
+#luLimitReportForm {display:grid;gap:10px;margin-top:22px;text-align:right;}
+#luLimitReportForm label {font-weight:900;font-size:15px;}
+#luLimitAmount {width:100%;box-sizing:border-box;padding:14px;border:1px solid #bfc9d7;border-radius:16px;background:#fff;color:#172033;font-size:21px;text-align:center;}
+.lu-limit-calendar-pending {background:#fff4d3!important;border-color:#d9b85e!important;color:#805b13!important;}
+
+/* Mystery purchases and hidden collection slots. */
+.lu-shop-tabs {flex-wrap:wrap;}
+.lu-shop-tabs button {min-width:calc(47% - 6px);flex:1 1 40%;}
+.lu-mystery-card,.lu-mystery-reveal {display:grid;place-items:center;border:1px solid var(--rarity,#aa91c2);background:radial-gradient(circle at 35% 20%,#5c527a,#17162d);color:#fff2c0;border-radius:22px;font-size:38px;font-weight:1000;text-shadow:0 0 15px #d8a322;box-shadow:0 7px 18px #1f293730;}
+.lu-mystery-card {width:70px;height:70px;}
+.lu-mystery-reveal {width:115px;height:115px;border-radius:28px;margin:0 auto 18px;font-size:64px;}
+.lu-hidden-item {background:linear-gradient(135deg,#ede9fe,#e0e7ff)!important;color:#514571!important;border:1px dashed #9d91b5!important;opacity:1!important;}
+.lu-hidden-item strong {font-size:30px!important;color:#74668f;}
+.lu-hidden-item small {font-size:10px!important;line-height:1.15;}
+.lu-mystery-progress {text-align:center;color:#5b526b;font-size:13px;font-weight:800;}
+.lu-reward-name {display:inline-block;font-size:clamp(22px,6vw,36px);margin:12px 0 24px;max-width:100%;overflow-wrap:anywhere;}
+.lu-collection-switch button {min-width:0;}
+/* The base goal cards use fixed-height !important rules; a reporting form needs scrolling. */
+.modern-goal-card.lu-limit-detail {height:auto!important;min-height:min(560px,calc(100dvh - 160px))!important;max-height:none!important;overflow:auto!important;}
+.modern-goal-card.lu-limit-detail .simple-goal-header {margin-bottom:8px!important;}
+.lu-limit-detail-body {flex:1;min-width:0;box-sizing:border-box;}
