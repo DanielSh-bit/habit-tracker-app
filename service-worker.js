@@ -1,13 +1,13 @@
-const CACHE_NAME = "levelup-cache-v164";
+const CACHE_NAME = "levelup-cache-v165";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
   "./style.css",
-  "./script.js",
-  "./levelup-game.css",
-  "./levelup-game.js",
-  "./levelup-reminders.js",
+  "./script.js?v=165",
+  "./levelup-game.css?v=165",
+  "./levelup-game.js?v=165",
+  "./levelup-reminders.js?v=165",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
@@ -105,4 +105,5 @@ self.addEventListener("notificationclick", function(event) {
     })
   );
 });
+
 
