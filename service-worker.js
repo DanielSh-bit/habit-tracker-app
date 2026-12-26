@@ -1,4 +1,4 @@
-const CACHE_NAME = "levelup-cache-v163";
+const CACHE_NAME = "levelup-cache-v164";
 
 const FILES_TO_CACHE = [
   "./",
@@ -7,6 +7,7 @@ const FILES_TO_CACHE = [
   "./script.js",
   "./levelup-game.css",
   "./levelup-game.js",
+  "./levelup-reminders.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
@@ -72,6 +73,7 @@ self.addEventListener("push", function(event) {
       body: data.body || "יש לך עדכון חדש",
       icon: "./icon-512.png",
       badge: "./icon-192.png",
+      tag: typeof data.tag === "string" ? data.tag : undefined,
       data: {
         url: data.url || "./"
       }
@@ -103,3 +105,4 @@ self.addEventListener("notificationclick", function(event) {
     })
   );
 });
+
