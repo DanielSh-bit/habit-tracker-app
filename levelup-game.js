@@ -22,6 +22,22 @@
   ];
   const AVATARS = AVATAR_SETS.flatMap((items,i)=>items.map(([id,emoji,label])=>({id:"shop-"+id,emoji,label,tier:TIERS[i].id,kind:"avatar"})));
   const STYLES = NAME_SETS.flatMap((items,i)=>items.map(([id,label,fg,bg])=>({id:"shop-"+id,label,fg,bg,tier:TIERS[i].id,kind:"name",className:"name-style-shop-"+id})));
+  // Hidden designs do not reveal name or image until owned.
+  const MYSTERY_AVATARS = [
+    ["lantern","🪔","מנורה עתיקה","rare","mystery"],["mask","🎭","מסכה","rare","mystery"],["dice","🎲","קובייה","rare","mystery"],
+    ["hourglass","⏳","שעון החול","epic","mystery"],["jewel","💍","טבעת קסם","epic","mystery"],["potion","⚗️","שיקוי","epic","mystery"],
+    ["key","🗝️","מפתח סודי","rare","chest"],["mirror","🪞","מראת הסודות","rare","chest"],["eye","🧿","עין השומר","rare","chest"],
+    ["portal","🌀","פורטל","epic","chest"],["mosaic","🧩","החלק האחרון","epic","chest"],["disc","💿","דיסק אבוד","epic","chest"],
+    ["blackhole","🕳️","חור שחור","legendary","chest"],["infinity","♾️","אינסוף","legendary","chest"]
+  ].map(([id,emoji,label,tier,source])=>({id:"secret-"+id,emoji,label,tier,kind:"avatar",source}));
+  const MYSTERY_STYLES = [
+    ["ink","Ink","#f1f5f9","#334155","rare","mystery"],["sand","Sand","#fff5dc","#975f19","rare","mystery"],["mist","Mist","#e0f2fe","#50647d","rare","mystery"],
+    ["dream","Dream","#ffc4ff","#593399","epic","mystery"],["pulse","Pulse","#34d399","#082f29","epic","mystery"],["obsidian","Obsidian","#b4a7ff","#221737","epic","mystery"],
+    ["vault","Vault","#f9e7aa","#585124","rare","chest"],["mirrorink","Mirror Ink","#e0f2fe","#355974","rare","chest"],["phantom","Phantom","#d9f99d","#25372a","rare","chest"],
+    ["paradox","Paradox","#fbcfe8","#1e1b4b","epic","chest"],["stardust","Stardust","#fff3a1","#312e81","epic","chest"],["spectrum","Spectrum","#8af6ff","#334155","epic","chest"],
+    ["singularity","Singularity","#fff","#030712","legendary","chest"],["eternity","Eternity","#fef08a","#4a044e","legendary","chest"]
+  ].map(([id,label,fg,bg,tier,source])=>({id:"secret-"+id,label,fg,bg,tier,kind:"name",className:"name-style-secret-"+id,source}));
+  AVATARS.push(...MYSTERY_AVATARS); STYLES.push(...MYSTERY_STYLES);
   const CATALOG = [...AVATARS,...STYLES];
   const CHEST_ART = '<span class="lu-chest-art" aria-hidden="true"><i></i><b></b><em></em></span>';
   const legacyNames = new Set(NAME_STYLES.map(x=>x.id));
@@ -46,7 +62,7 @@
   const oldRankingName = getRankingNameHtml;
   const oldFetchPlayers = fetchPlayers;
   const oldSync = syncPlayer;
-  const fresh = ()=>({balance:Math.max(0,Math.floor(Number(localStorage.getItem(USER_COINS_KEY))||0)),owned:[],avatar:null,lives:0,protected:[],daily:{},applied:[],risk:null,riskDays:Math.max(5,Math.min(99,Number(localStorage.getItem("levelup_risk_selected_days"))||5)),riskNotice:"",awards:{},installed:getTodayKey()});
+  const fresh = ()=>({balance:Math.max(0,Math.floor(Number(localStorage.getItem(USER_COINS_KEY))||0)),owned:[],avatar:null,lives:0,protected:[],daily:{},applied:[],risk:null,riskDays:Math.max(5,Math.min(99,Number(localStorage.getItem("levelup_risk_selected_days"))||5)),riskNotice:"",awards:{},limitSettled:{},installed:getTodayKey()});
   function state(){
     try {
       const v=JSON.parse(localStorage.getItem(KEY)||"null");
@@ -70,31 +86,75 @@
   getUserCoins=()=>Math.max(0,state().balance);
   saveUserCoins=coins=>change(v=>{v.balance+=Math.floor(Number(coins)||0)-Math.max(0,v.balance);});
   addUserCoins=amount=>change(v=>{v.balance+=Math.floor(Number(amount)||0);});
-  // High-water payout: editing/rechecking a task cannot mint a second set of daily coins.
+  // The wallet keeps high-water receipts; limits only pay AFTER the calendar day ends.
+  function readSnapshots(){
+    try {const d=JSON.parse(localStorage.getItem(DAILY_COIN_DATA_KEY)||"{}");return d&&typeof d==="object"&&!Array.isArray(d)?d:{};}catch{return {};}
+  }
+  function itemSuccess(item,date){
+    if(item.type==="limit")return date<getTodayKey()&&item.reported===true&&item.value!==null&&Number(item.value)<=Number(item.target);
+    return Number(item.value)>=Number(item.type==="yesno"?1:item.target);
+  }
+  function snapshotEarned(day,date){
+    if(!day.goals.length)return 0;
+    const total=day.goals.reduce((sum,item)=>sum+(item.type==="limit"?(itemSuccess(item,date)?1:0):
+      Math.min(1,Math.max(0,Number(item.value)/(item.type==="yesno"?1:Number(item.target)||1)))),0);
+    return Math.floor(DAILY_COIN_BUDGET*total/day.goals.length+1e-9);
+  }
+  function snapshotSuccess(day,date){return day.goals.length>0&&day.goals.every(item=>itemSuccess(item,date));}
+  function settleClosedLimitDays(){
+    const data=readSnapshots(),v=state(),today=getTodayKey();let changed=false;
+    for(const date of Object.keys(data).sort()){
+      const day=data[date];
+      if(date>=today||!Array.isArray(day?.goals)||!day.goals.some(g=>g.type==="limit")||Object.hasOwn(v.limitSettled,date))continue;
+      // Previous day's snapshot is frozen. Missing reports are not successes.
+      for(const item of day.goals){
+        const goal=goals.find(g=>g.id===item.id);
+        if(!goal)continue;
+        if(item.type==="limit"){item.reported=limitReported(goal,date);item.value=item.reported?Number(goal.records[date]):null;}
+        else item.value=Math.max(0,Number((goal.records||{})[date]||0));
+      }
+      const earned=snapshotEarned(day,date),paid=Math.max(Number(day.paid)||0,Number(v.awards[date])||0);
+      v.balance+=Math.max(0,earned-paid);
+      v.awards[date]=Math.max(paid,earned);
+      const full=snapshotSuccess(day,date)&&rawSuccess(date);
+      v.limitSettled[date]=full;
+      if(full&&!v.daily[date])v.daily[date]={status:"pending",overnight:true,animated:false};
+      changed=true;
+    }
+    if(changed)commit(v);
+    return changed;
+  }
   updateDailyCoins=function(){
+    settleClosedLimitDays();
     const d=getDailyCoinState();
     d.day.goals.forEach(item=>{
       const goal=goals.find(g=>g.id===item.id);
-      if(goal) item.value=Math.max(0,Number((goal.records||{})[d.today]||0));
+      if(!goal)return;
+      if(item.type==="limit"){
+        item.reported=limitReported(goal,d.today);
+        item.value=item.reported?Number((goal.records||{})[d.today]):null;
+      }else item.value=Math.max(0,Number((goal.records||{})[d.today]||0));
     });
-    const count=d.day.goals.length;
-    const earned=count?Math.floor(DAILY_COIN_BUDGET*d.day.goals.reduce((sum,item)=>sum+Math.min(1,Math.max(0,item.value/(item.type==="yesno"?1:item.target))),0)/count+1e-9):0;
-    // Receipt in the same state as the wallet; compatibility with the original day's paid value.
-    const v=state();
+    const earned=snapshotEarned(d.day,d.today),v=state();
     const paid=Math.max(Number(d.day.paid)||0,Number(v.awards[d.today])||0);
     const add=Math.max(0,earned-paid);
-    d.day.paid=Math.max(paid,earned);
-    v.awards[d.today]=d.day.paid;
-    v.balance+=add;
+    const nextPaid=Math.max(paid,earned);
+    // Save the reported values before awarding, but don't advance legacy paid until the wallet receipt is saved.
+    d.day.paid=paid;
+    localStorage.setItem(DAILY_COIN_DATA_KEY,JSON.stringify(d.data));
+    v.awards[d.today]=nextPaid;v.balance+=add;
     commit(v);
+    d.day.paid=nextPaid;
     localStorage.setItem(DAILY_COIN_DATA_KEY,JSON.stringify(d.data));
     return add;
   };
-  function originalDay(date){
-    try {
-      const snap=JSON.parse(localStorage.getItem(DAILY_COIN_DATA_KEY)||"{}")[date];
-      if(snap && Array.isArray(snap.goals) && snap.goals.length) return snap.goals.every(g=>Number(g.value)>=Number(g.type==="yesno"?1:g.target));
-    }catch(e){}
+  function originalDay(date,snapshots=null,v=state()){
+    if(Object.hasOwn(v.limitSettled,date))return v.limitSettled[date];
+    const snap=(snapshots||readSnapshots())[date];
+    if(snap&&Array.isArray(snap.goals)&&snap.goals.length){
+      if(snap.goals.some(g=>g.type==="limit"))return snapshotSuccess(snap,date)&&rawSuccess(date);
+      return snapshotSuccess(snap,date);
+    }
     return rawSuccess(date);
   }
   function dateAdd(key,n){return formatDateKey(addDays(parseDateKey(key),n));}
@@ -103,7 +163,13 @@
     return v.lives>0 && !v.protected.includes(day) && !originalDay(day) &&
       getGoalsActiveOnDate(day).length>0 && getCompletedStreakEndingOnDate(dateAdd(day,-1))>0;
   }
-  isFullSuccessOnDate=date=>rawSuccess(date)||(date<getTodayKey()&&state().protected.includes(date));
+  isFullSuccessOnDate=date=>{
+    const v=state();
+    const hasLimit=goals.some(g=>isLimitGoal(g)&&goalPresentOnDate(g,date)&&isGoalRequiredOnDate(g,date));
+    const success=Object.hasOwn(v.limitSettled,date)?v.limitSettled[date]:
+      (hasLimit?originalDay(date,null,v):rawSuccess(date));
+    return success||(date<getTodayKey()&&v.protected.includes(date));
+  };
   getUserAvatarEmoji=()=>{const item=byId(state().avatar);return item&&item.kind==="avatar"&&state().owned.includes(item.id)?item.emoji:oldAvatar();};
   saveSelectedAvatarLevel=function(level){oldSaveLevel(level);change(v=>{v.avatar=null;});};
   function owned(item,v=state()){return v.owned.includes(item.id);}
@@ -119,18 +185,21 @@
       v.lives++;return {emoji:"🛟",label:"גלגל הצלה"};
     }
     const itemKind=r<(daily?86:67.5)?"name":"avatar";
-    const items=CATALOG.filter(x=>x.kind===itemKind&&eligible(x)&&!owned(x,v));
+    const regular=CATALOG.filter(x=>x.kind===itemKind&&!x.source&&eligible(x)&&!owned(x,v));
+    const secret=CATALOG.filter(x=>x.kind===itemKind&&x.source==="chest"&&eligible(x)&&!owned(x,v));
+    const preferHidden=Math.random()<(daily?0.15:0.25);
+    const items=preferHidden&&secret.length?secret:regular.length?regular:secret;
     if(!items.length)return cash();
     const available=TIERS.filter(t=>items.some(x=>x.tier===t.id));
     let roll=Math.random()*available.reduce((s,t)=>s+t.weight,0);
     const t=available.find(t=>(roll-=t.weight)<0)||available[available.length-1];
     const item=pick(items.filter(x=>x.tier===t.id));
     v.owned.push(item.id);
-    return {emoji:item.emoji||"✨",label:item.label,rarity:t.label};
+    return {emoji:item.emoji||"✨",label:item.label,rarity:(item.source?"פריט סודי · ":"")+t.label,itemId:item.id};
   }
   function dailyEligible(){
     const d=getDailyCoinState().day;
-    return d.goals.length>0 && d.goals.every(g=>Number(g.value)>=Number(g.type==="yesno"?1:g.target))&&rawSuccess(getTodayKey());
+    return snapshotSuccess(d,getTodayKey())&&rawSuccess(getTodayKey());
   }
   function queueDaily(){
     const today=getTodayKey();
@@ -154,7 +223,8 @@
   }
   function closeModal(){const o=$("luGameModal");if(o)o.hidden=true;}
   function showReward(result){
-    modal('<div class="lu-reward-emoji">'+escapeHtml(result.emoji)+'</div><h2>'+escapeHtml(result.label)+'</h2>'+(result.rarity?'<p>'+escapeHtml(result.rarity)+'</p>':"")+'<button class="lu-main-btn" id="luRewardDone">מעולה!</button>');
+    const item=byId(result.itemId),preview=item?.kind==="name"?'<div class="lu-reward-name '+item.className+'">'+escapeHtml(getPlayerName()||"LevelUp")+'</div>':'<div class="lu-reward-emoji">'+escapeHtml(result.emoji)+'</div>';
+    modal(preview+'<h2>'+escapeHtml(result.label)+'</h2>'+(result.rarity?'<p>'+escapeHtml(result.rarity)+'</p>':"")+'<button class="lu-main-btn" id="luRewardDone">מעולה!</button>');
     $("luRewardDone").onclick=()=>{closeModal();refreshUI();syncPlayer();if(currentScreenId==="homeScreen")showDaily();};
   }
   function showDaily(){
@@ -163,7 +233,12 @@
     if($("luGameModal")&&!$("luGameModal").hidden)return;
     const day=pendingDay();
     if(!day)return;
-    modal('<h2>כל הכבוד!</h2><p>תיבת היום מחכה לך</p><button class="lu-chest lu-breath" id="luOpenDaily" aria-label="פתח תיבת פרס">'+CHEST_ART+'</button><p>לחץ לפתיחה</p>');
+    const record=state().daily[day];
+    if(record.overnight&&!record.animated&&day===dateAdd(getTodayKey(),-1)){
+      change(v=>{v.daily[day].animated=true;});oldSchedule(350);return;
+    }
+    const dayLabel=day===getTodayKey()?"תיבת היום מחכה לך":"תיבת הפרס של "+day;
+    modal('<h2>כל הכבוד!</h2><p>'+escapeHtml(dayLabel)+'</p><button class="lu-chest lu-breath" id="luOpenDaily" aria-label="פתח תיבת פרס">'+CHEST_ART+'</button><p>לחץ לפתיחה</p>');
     $("luOpenDaily").onclick=()=>{
       let result=null;
       change(v=>{if(v.daily[day]?.status!=="pending")return;result=reward(v,"daily");v.daily[day]={status:"claimed",result};});
@@ -174,7 +249,7 @@
   let shopCategory="avatar";
   let filter="all";
   function shopHtml(){
-    return '<div class="lu-shop"><header class="lu-shop-header"><button id="luShopBack" class="lu-back" aria-label="חזרה לפרופיל">←</button><div><small>LevelUp</small><h1>חנות</h1></div><div class="lu-wallet">🪙 <b id="luShopCoins">0</b></div></header><div class="lu-shop-tabs" id="luShopTabs"><button data-kind="avatar">דמויות</button><button data-kind="name">עיצובי שמות</button><button data-kind="chest">תיבות ופרסים</button></div><div id="luShopRarities" class="lu-rarities"></div><div id="luShopBody"></div><div id="luShopStatus" role="status"></div></div>';
+    return '<div class="lu-shop"><header class="lu-shop-header"><button id="luShopBack" class="lu-back" aria-label="חזרה לפרופיל">←</button><div><small>LevelUp</small><h1>חנות</h1></div><div class="lu-wallet">🪙 <b id="luShopCoins">0</b></div></header><div class="lu-shop-tabs" id="luShopTabs"><button data-kind="avatar">דמויות</button><button data-kind="name">עיצובי שמות</button><button data-kind="chest">תיבות ופרסים</button><button data-kind="mystery">מסתורין</button></div><div id="luShopRarities" class="lu-rarities"></div><div id="luShopBody"></div><div id="luShopStatus" role="status"></div></div>';
   }
   function installUI(){
     const nameButton=$("openNameStylesButton");
@@ -208,6 +283,7 @@
     };
   }
   function purchase(item){
+    if(item.source)return;
     const t=tierOf(item);
     modal('<h2>רכישה</h2><div class="lu-reward-emoji">'+escapeHtml(item.emoji||"✨")+'</div><p>'+escapeHtml(item.label)+' · '+t.label+'</p><p>מחיר: 🪙 '+t.price+'</p><button class="lu-main-btn" id="luBuyConfirm">קנייה</button><button class="lu-secondary-btn" id="luBuyCancel">ביטול</button>');
     $("luBuyCancel").onclick=closeModal;
@@ -235,21 +311,50 @@
     $("luLifeCancel").onclick=closeModal;
     $("luLifeBuy").onclick=()=>{let done=false;change(v=>{if(v.balance<LIFE_PRICE||v.lives>=2||getUserLevel()<3)return;v.balance-=LIFE_PRICE;v.lives++;done=true;});closeModal();renderShop();if(done)syncPlayer();};
   }
+  function buyMystery(kind,tier){
+    const t=TIERS.find(x=>x.id===tier);
+    const pool=v=>CATALOG.filter(x=>x.source==="mystery"&&x.kind===kind&&x.tier===tier&&eligible(x)&&!owned(x,v));
+    if(!t||!pool(state()).length||state().balance<t.price)return;
+    modal('<div class="lu-mystery-reveal">?</div><h2>פריט מסתורי · '+t.label+'</h2><p>הפריט ייחשף רק לאחר הרכישה. מובטח פריט חדש מסוג '+(kind==="avatar"?"דמות":"עיצוב שם")+' מהנדירות שבחרת. מחיר: 🪙 '+t.price+'</p><button id="luMysteryConfirm" class="lu-main-btn">קנה וחשוף</button><button id="luMysteryCancel" class="lu-secondary-btn">ביטול</button>');
+    $("luMysteryCancel").onclick=closeModal;
+    $("luMysteryConfirm").onclick=()=>{
+      let result=null;
+      change(v=>{
+        const options=pool(v);
+        if(v.balance<t.price||!options.length)return;
+        const item=pick(options);v.balance-=t.price;v.owned.push(item.id);
+        result={emoji:item.emoji||"✨",label:item.label,rarity:"מסתורי · "+t.label,itemId:item.id};
+      });
+      if(result)showReward(result);else{closeModal();renderShop();}
+    };
+  }
+  function renderMysteryShop(v,level){
+    $("luShopBody").innerHTML='<section class="lu-info"><h3>אוסף המסתורין</h3><p>כאן קונים פריט מפתיע מובטח ללא כפילות. פריטי תיבה בלעדיים אינם נמכרים כלל. אחרי הגילוי הפריט נשמר באוסף שלך.</p></section>'+["rare","epic"].map(tier=>{
+      const t=TIERS.find(x=>x.id===tier);
+      return '<section class="lu-rarity-section"><header><h2 class="lu-rarity-label lu-'+tier+'">'+t.label+'</h2><span>Lv '+t.level+'+</span></header><div class="lu-product-grid">'+["avatar","name"].map(kind=>{
+        const pool=CATALOG.filter(x=>x.source==="mystery"&&x.kind===kind&&x.tier===tier);
+        const left=pool.filter(x=>!owned(x,v)).length;
+        return '<article class="lu-product lu-'+tier+'"><span class="lu-mystery-card">?</span><b>'+(kind==="avatar"?"דמות מסתורית":"שם מסתורי")+'</b><small>'+left+'/'+pool.length+' לגילוי</small><button class="lu-price" data-mystery-kind="'+kind+'" data-mystery-tier="'+tier+'" '+(!left||level<t.level||v.balance<t.price?"disabled":"")+'>'+(!left?"✓ אוסף מלא":level<t.level?"🔒 Lv "+t.level:"🪙 "+t.price)+'</button></article>';
+      }).join("")+'</div></section>';
+    }).join("")+'<section class="lu-info"><h3>בלעדי לתיבות</h3><p>ישנם עוד 16 פריטים סודיים שאינם נמכרים בחנות. תיבות עשויות לחשוף אותם, בהתאם לרמתך ולפריטים שנותרו לך לגלות.</p></section>';
+    $("luShopBody").querySelectorAll("[data-mystery-kind]").forEach(b=>b.onclick=()=>buyMystery(b.dataset.mysteryKind,b.dataset.mysteryTier));
+  }
   function renderShop(){
     if(!$("luShopBody"))return;
     const v=state(), level=getUserLevel();
     $("luShopCoins").textContent=String(getUserCoins());
     $("luShopTabs").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.kind===shopCategory));
     const rarity=$("luShopRarities");
-    rarity.hidden=shopCategory==="chest";
+    rarity.hidden=shopCategory==="chest"||shopCategory==="mystery";
     rarity.innerHTML=[{id:"all",label:"הכול"},...TIERS].map(t=>'<button data-tier="'+t.id+'" class="'+(filter===t.id?"active":"")+'">'+t.label+'</button>').join("");
     $("luShopStatus").textContent=v.balance<0?"יתרה לתשלום מקנסות: "+(-v.balance):"";
+    if(shopCategory==="mystery"){renderMysteryShop(v,level);return;}
     if(shopCategory==="chest"){
-      $("luShopBody").innerHTML='<section class="lu-feature"><div class="lu-feature-emoji">🎁</div><div><h2>תיבת מזל</h2><p>20% כסף · 15% הצלה · 65% פריט</p><small>רמה 3 ומעלה · ללא פריטים כפולים</small></div><button class="lu-price" id="luBuyChest" '+(level<3||v.balance<CHEST_PRICE?"disabled":"")+'>🪙 '+CHEST_PRICE+'</button></section><section class="lu-feature"><div class="lu-feature-emoji">🛟</div><div><h2>גלגל הצלה</h2><p>במלאי: <b id="luShopLives">'+v.lives+'/2</b></p><small>שימוש להצלת הרצף האישי</small></div><button class="lu-price" id="luBuyLife" '+(level<3||v.balance<LIFE_PRICE||v.lives>=2?"disabled":"")+'>🪙 '+LIFE_PRICE+'</button></section><section class="lu-info"><h3>תיבה יומית חינם</h3><p>בסיום יום מוצלח עם משימות פעילות: 60% כסף (15–30), 12% הצלה, 14% שם, 14% דמות. פריטים בהתאם לרמה; כשאין פריט זמין או שמלאי ההצלה מלא, מקבלים כסף.</p><p>נדירות: משקלים 60 / 28 / 10 / 2 (מתוך קטגוריות הנדירות הזמינות). מטבעות משחק בלבד, ללא רכישה בכסף אמיתי.</p></section>';
+      $("luShopBody").innerHTML='<section class="lu-feature"><div class="lu-feature-emoji">🎁</div><div><h2>תיבת מזל</h2><p>20% כסף · 15% הצלה · 65% פריט</p><small>רמה 3 ומעלה · ללא פריטים כפולים</small></div><button class="lu-price" id="luBuyChest" '+(level<3||v.balance<CHEST_PRICE?"disabled":"")+'>🪙 '+CHEST_PRICE+'</button></section><section class="lu-feature"><div class="lu-feature-emoji">🛟</div><div><h2>גלגל הצלה</h2><p>במלאי: <b id="luShopLives">'+v.lives+'/2</b></p><small>שימוש להצלת הרצף האישי</small></div><button class="lu-price" id="luBuyLife" '+(level<3||v.balance<LIFE_PRICE||v.lives>=2?"disabled":"")+'>🪙 '+LIFE_PRICE+'</button></section><section class="lu-info"><h3>תיבה יומית חינם</h3><p>בסיום יום מוצלח עם משימות פעילות: 60% כסף (15–30), 12% הצלה, 14% שם, 14% דמות. פריטים בהתאם לרמה; כשאין פריט זמין או שמלאי ההצלה מלא, מקבלים כסף.</p><p>בעת קבלת פריט: 15% בתיבה היומית או 25% בתיבת מזל לבחור מקבוצת הפריטים הבלעדיים לתיבות, כאשר זמינים. אם הקבוצה ריקה, נבחר פריט מהקבוצה הזמינה. נדירות: משקלים 60 / 28 / 10 / 2. מטבעות משחק בלבד.</p></section>';
       $("luBuyChest").onclick=buyChest;$("luBuyLife").onclick=buyLife;return;
     }
     $("luShopBody").innerHTML=TIERS.filter(t=>filter==="all"||filter===t.id).map(t=>{
-      const list=CATALOG.filter(x=>x.kind===shopCategory&&x.tier===t.id);
+      const list=CATALOG.filter(x=>x.kind===shopCategory&&x.tier===t.id&&!x.source);
       return '<section class="lu-rarity-section"><header><h2 class="lu-rarity-label lu-'+t.id+'">'+t.label+'</h2><span>Lv '+t.level+'+</span></header><div class="lu-product-grid">'+list.map(x=>{
         const has=owned(x,v),locked=level<t.level,disabled=has||locked||v.balance<t.price;
         const preview=x.kind==="avatar"?'<span class="lu-avatar-preview">'+x.emoji+'</span>':'<span class="lu-name-preview '+x.className+'">'+escapeHtml(getPlayerName()||"LevelUp")+'</span>';
@@ -260,31 +365,40 @@
     $("luShopStatus").textContent=v.balance<0?"יתרה לתשלום מקנסות: "+(-v.balance):"";
   }
   function collectionSwitcher(grid,items,mode,normalRender){
-    const prior=grid.parentElement.querySelector(".lu-collection-switch");
-    if(prior)prior.remove();
+    grid.parentElement.querySelector(".lu-collection-switch")?.remove();
     const tabs=document.createElement("div");tabs.className="lu-collection-switch";
-    tabs.innerHTML='<button type="button">רגילים</button><button type="button">מיוחדים</button>';
+    tabs.innerHTML='<button type="button">רגילים</button><button type="button">מיוחדים</button><button type="button">מסתוריים</button>';
     grid.before(tabs);
-    const show=special=>{
-      tabs.children[0].classList.toggle("active",!special);
-      tabs.children[1].classList.toggle("active",special);
-      if(!special){normalRender();return;}
+    function show(tab){
+      [...tabs.children].forEach((b,i)=>b.classList.toggle("active",i===tab));
+      if(tab===0){normalRender();return;}
       grid.innerHTML="";
-      const v=state();
-      items.forEach(item=>{
+      grid.parentElement.querySelector(".lu-mystery-progress")?.remove();
+      const v=state(),available=items.filter(x=>tab===2?!!x.source:!x.source);
+      if(tab===2){
+        const progress=document.createElement("p");progress.className="lu-mystery-progress";
+        progress.textContent="נחשפו "+available.filter(x=>owned(x,v)).length+" מתוך "+available.length;
+        grid.before(progress);
+      }
+      available.forEach(item=>{
         const b=document.createElement("button");b.type="button";
-        b.className=(mode==="avatar"?"avatar-level-item":"name-style-item")+" lu-collection-item lu-"+item.tier;
-        const selected=mode==="avatar"?v.avatar===item.id:getSelectedNameStyleId()===item.id;
-        b.classList.toggle("selected",selected);
-        b.disabled=!owned(item,v);
-        b.innerHTML=mode==="avatar"?'<strong>'+item.emoji+'</strong><span>'+escapeHtml(item.label)+'</span>':'<span class="name-style-preview '+item.className+'">'+escapeHtml(getPlayerName()||"משתמש")+'</span><small>'+escapeHtml(item.label)+'</small>';
-        if(b.disabled)b.innerHTML+='<small>🔒</small>';
-        b.onclick=()=>{if(!owned(item))return;if(mode==="avatar")change(v=>{v.avatar=item.id;});else saveSelectedNameStyleId(item.id);oldProfile();syncPlayer();show(true);};
+        const has=owned(item,v),hidden=!!item.source&&!has;
+        b.className=(mode==="avatar"?"avatar-level-item":"name-style-item")+" lu-collection-item "+(hidden?"lu-hidden-item":"lu-"+item.tier);
+        b.classList.toggle("selected",mode==="avatar"?v.avatar===item.id:getSelectedNameStyleId()===item.id);
+        b.disabled=!has;
+        if(hidden)b.innerHTML='<strong>?</strong><small>'+(item.source==="chest"?"בלעדי לתיבות":"מסתורי")+'</small>';
+        else{
+          b.innerHTML=mode==="avatar"?'<strong>'+item.emoji+'</strong><span>'+escapeHtml(item.label)+'</span>':'<span class="name-style-preview '+item.className+'">'+escapeHtml(getPlayerName()||"משתמש")+'</span><small>'+escapeHtml(item.label)+'</small>';
+          if(!has)b.innerHTML+='<small>🔒</small>';
+        }
+        b.onclick=()=>{if(!owned(item))return;if(mode==="avatar")change(v=>{v.avatar=item.id;});else saveSelectedNameStyleId(item.id);oldProfile();syncPlayer();show(tab);};
         grid.append(b);
       });
-    };
-    tabs.children[0].onclick=()=>show(false);tabs.children[1].onclick=()=>show(true);
-    show(mode==="avatar"?!!state().avatar:!legacyNames.has(getSelectedNameStyleId()));
+    }
+    [...tabs.children].forEach((b,i)=>b.onclick=()=>{grid.parentElement.querySelector(".lu-mystery-progress")?.remove();show(i);});
+    grid.parentElement.querySelector(".lu-mystery-progress")?.remove();
+    const selected=byId(mode==="avatar"?state().avatar:getSelectedNameStyleId());
+    show(selected?.source?2:selected?1:0);
   }
   renderAvatarCollection=function(){
     const grid=$("avatarCollectionGrid");if(!grid)return;
@@ -383,8 +497,8 @@
   let shared=null, sharedError="", syncInFlight=null, again=false;
   function headers(){return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"};}
   function reports(){
-    const v=state(),today=getTodayKey(),result={};
-    for(let i=0;i<120;i++){const day=dateAdd(today,-i);if(day<v.installed)break;result[day]=originalDay(day);}
+    const v=state(),today=getTodayKey(),result={},snapshots=readSnapshots();
+    for(let i=0;i<120;i++){const day=dateAdd(today,-i);if(day<v.installed)break;result[day]=originalDay(day,snapshots,v);}
     return result;
   }
   function applyEvents(collectTeam=false){
@@ -407,10 +521,12 @@
     return true;
   }
   async function doSync(){
+    settleClosedLimitDays();
     settleRisk();
     if(!getPlayerName())return;
     try {
       await pushPlayer();
+      if(typeof window.levelupSyncReminders==="function")window.levelupSyncReminders().catch(console.warn);
       const response=await fetch(SUPABASE_URL+"/rpc/levelup_game_tick",{method:"POST",headers:headers(),body:JSON.stringify({p_device_id:getDeviceId(),p_reports:reports()})});
       if(!response.ok)throw new Error("מנגנון האתגרים לא זמין");
       shared=await response.json();sharedError="";
@@ -471,6 +587,18 @@
     if(id==="teamScreen"||id==="survivorScreen"){renderShared();syncPlayer();}
     if(id==="homeScreen")setTimeout(showDaily,150);
   };
+  let lastDay=getTodayKey();
+  function checkDayRollover(){
+    const today=getTodayKey();
+    if(today===lastDay)return;
+    lastDay=today;
+    updateDailyCoins();updateAppBadge();
+    if(currentScreenId==="goalScreen"&&getCurrentGoal())openGoal(currentGoalId,false);
+    else if(currentScreenId==="dailyCalendarScreen")renderDailyCalendar();
+    else if(currentScreenId==="goalInfoScreen")renderGoalInfo();
+    else refreshUI();
+    if(currentScreenId==="homeScreen")showDaily();
+  }
   // Initialize immediately before the original DOMContentLoaded callback.
   installUI();
   commit(state());
@@ -479,7 +607,9 @@
     refreshUI();
     setTimeout(showDaily,2500);
   });
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(getPlayerName())syncPlayer();refreshUI();if(currentScreenId==="homeScreen")showDaily();}});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkDayRollover();if(getPlayerName())syncPlayer();refreshUI();if(currentScreenId==="homeScreen")showDaily();}});
   window.addEventListener("online",()=>{if(getPlayerName())syncPlayer();});
-  setInterval(()=>{if(!document.hidden&&getPlayerName()){syncPlayer();if(currentScreenId==="riskScreen")renderRisk();}},60000);
+  setInterval(()=>{if(!document.hidden&&getPlayerName()){checkDayRollover();syncPlayer();if(currentScreenId==="riskScreen")renderRisk();}},60000);
+  setInterval(()=>{if(!document.hidden)checkDayRollover();},1000);
 })();
+
