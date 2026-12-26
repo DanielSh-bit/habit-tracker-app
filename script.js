@@ -141,9 +141,11 @@ const NAME_STYLES = [
 const MAX_AVATAR_LEVEL = 100;
 const MAX_LEVEL_STREAK_DAYS = 365;
 let isAdminUnlocked = false;
+let adminSessionPassword = "";
 let lastChallengeActionElement = null;
 let lastChallengeActionTime = 0;
 let dayCompleteAnimationRunning = false;
+let levelupAnimationDay = null;
 let activeDayCompleteVideoFinish = null;
 let quickSwipeStartX = 0;
 let quickSwipeStartY = 0;
@@ -310,6 +312,24 @@ function normalizeActiveDays(activeDays) {
 }
 
 function isLimitGoal(goal) { return goal && goal.type === "limit"; }
+
+// Preserve legacy history; the live counter starts with this update.
+const LIMIT_LIVE_FROM = localStorage.getItem("levelup_live_limit_from") || getTodayKey();
+localStorage.setItem("levelup_live_limit_from", LIMIT_LIVE_FROM);
+function limitAmount(goal,dateKey) {
+  return Math.max(0, Number((goal.records || {})[dateKey]) || 0);
+}
+function limitDayTracked(goal,dateKey) {
+  if (dateKey===getTodayKey() || limitReported(goal,dateKey)) return true;
+  // A date that was never opened or recorded is not a free successful day.
+  try {
+    const snapshot=JSON.parse(localStorage.getItem(DAILY_COIN_DATA_KEY)||"{}")[dateKey];
+    return !!snapshot?.goals?.some(item=>item.id===goal.id);
+  } catch { return false; }
+}
+function hasActiveLimit(dateKey=getTodayKey()) {
+  return getGoalsActiveOnDate(dateKey).some(g=>isLimitGoal(g)&&isGoalRequiredOnDate(g,dateKey));
+}
 
 function nextDateKey(dateKey = getTodayKey()) {
   return formatDateKey(addDays(parseDateKey(dateKey), 1));
@@ -499,7 +519,7 @@ function getTodayValue(goal) {
 }
 
 function getTodayProgress(goal) {
-  if (isLimitGoal(goal)) return isGoalRequiredToday(goal) ? 0 : 100;
+  if (isLimitGoal(goal)) return isGoalSuccessOnDate(goal,getTodayKey()) ? 100 : 0;
   const value = getTodayValue(goal);
 
   if (goal.type === "yesno") {
@@ -513,8 +533,9 @@ function isGoalSuccessOnDate(goal, dateKey) {
   if (!goalPresentOnDate(goal,dateKey)) return false;
   if (!isGoalRequiredOnDate(goal, dateKey)) return true;
   if (isLimitGoal(goal)) {
-    return dateKey < getTodayKey() && limitReported(goal,dateKey) &&
-      Number(goal.records[dateKey]) <= goalTargetOnDate(goal,dateKey);
+    return dateKey <= getTodayKey() &&
+      (dateKey >= LIMIT_LIVE_FROM ? limitDayTracked(goal,dateKey) : limitReported(goal,dateKey)) &&
+      limitAmount(goal,dateKey) <= goalTargetOnDate(goal,dateKey);
   }
   return Number(goal.records[dateKey] || 0) >= Number(goal.target);
 }
@@ -616,7 +637,7 @@ function getUserCurrentScore() {
 }
 
 function getUserBestScore() {
-  const currentScore = getUserCurrentScore();
+  const currentScore = hasActiveLimit() ? getPastCompletedStreak() : getUserCurrentScore();
   const savedBestScore = Number(localStorage.getItem(USER_BEST_SCORE_KEY) || 0);
   const bestScore = Math.max(currentScore, savedBestScore);
 
@@ -1094,7 +1115,7 @@ function scheduleDayCompleteAnimation(delay) {
 }
 
 function getDayCompleteMeterData() {
-  const currentScore = Math.max(0, getUserCurrentScore());
+  const currentScore = Math.max(0, levelupAnimationDay ? getCompletedStreakEndingOnDate(levelupAnimationDay) : getUserCurrentScore());
   const bestScore = Math.max(1, getUserBestScore(), currentScore);
   const previousScore = Math.max(0, currentScore - 1);
 
@@ -1326,6 +1347,7 @@ function launchDayCompleteAnimation() {
       cleanVanishedElements();
 
       dayCompleteAnimationRunning = false;
+      levelupAnimationDay = null;
       renderHome();
       applyGeneralBackground();
       window.levelupShowDailyRewardChest?.();
@@ -2305,7 +2327,7 @@ function openDayDetail(dateKey) {
   if (!goal || !["counter","limit"].includes(goal.type)) return;
   if (isLimitGoal(goal)) {
     if (!$("dayDetailOverlay") || !$("dayDetailBox") || !$("dayDetailScore")) return;
-    const amount=limitReported(goal,dateKey)?String(goal.records[dateKey]):"טרם דווח";
+    const amount=dateKey>=LIMIT_LIVE_FROM?String(limitAmount(goal,dateKey)):limitReported(goal,dateKey)?String(goal.records[dateKey]):"—";
     $("dayDetailScore").textContent=amount+" / "+goalTargetOnDate(goal,dateKey);
     $("dayDetailBox").classList.remove("success","fail","lu-limit-calendar-pending");
     if(dateKey===getTodayKey()&&limitStatus(goal,dateKey).state!=="failed")$("dayDetailBox").classList.add("lu-limit-calendar-pending");
@@ -3396,6 +3418,13 @@ function updateHomeProgressRing() {
   `;
 
   percentText.textContent = `${percent}%`;
+  const badge=$("luDayCompleteStatus");
+  if(badge){
+    badge.hidden=!isFullSuccessOnDate(getTodayKey())||percent!==100;
+    badge.textContent="✓ הושלם";
+    badge.classList.toggle("lu-provisional",hasActiveLimit());
+    badge.title=hasActiveLimit()?"זמני עד חצות":"";
+  }
 }
 
 function getDailyProgressPercentForDate(dateKey) {
@@ -3458,7 +3487,7 @@ function openDailyDayDetail(dateKey) {
   const awaitingLimit=dateKey===getTodayKey()&&getGoalsActiveOnDate(dateKey).some(g=>isLimitGoal(g)&&isGoalRequiredOnDate(g,dateKey))&&getGoalsActiveOnDate(dateKey).every(g=>isLimitGoal(g)?limitStatus(g,dateKey).state!=="failed":isGoalSuccessOnDate(g,dateKey));
 
   if(awaitingLimit){
-    modal.innerHTML=`<h2>${dayText}</h2><p>ממתין לסגירת אתגרי ההימנעות בחצות</p><strong>⏳</strong><span>דווח היום על הכמות בפועל</span>`;
+    modal.innerHTML=`<h2>${dayText}</h2><p>היום הושלם · זמני</p><strong>${getCompletedStreakEndingOnDate(dateKey)}</strong><span>רצף ימים</span>`;
   } else if (success) {
     const streak = getCompletedStreakEndingOnDate(dateKey);
 
@@ -3833,7 +3862,7 @@ function getDailyCoinState() {
           id: goal.id,
           type: goal.type,
           target: goalTargetOnDate(goal,today),
-          value: isLimitGoal(goal) && !limitReported(goal,today) ? null : Math.max(0,Number((goal.records||{})[today]||0)),
+          value: Math.max(0,Number((goal.records||{})[today]||0)),
           ...(isLimitGoal(goal) ? {reported:limitReported(goal,today)} : {})
         }))
     };
@@ -3844,6 +3873,12 @@ function getDailyCoinState() {
     );
   }
 
+  for (const goal of goals.filter(g=>isLimitGoal(g)&&goalPresentOnDate(g,today)&&isGoalRequiredOnDate(g,today))) {
+    if (!data[today].goals.some(item=>item.id===goal.id)) {
+      data[today].goals.push({id:goal.id,type:"limit",target:goalTargetOnDate(goal,today),value:limitAmount(goal,today),reported:limitReported(goal,today)});
+    }
+  }
+  localStorage.setItem(DAILY_COIN_DATA_KEY,JSON.stringify(data));
   return {
     today: today,
     data: data,
@@ -4994,14 +5029,17 @@ function renderCollectiveChallenges() {
 }
 
 function limitStatus(goal,dateKey = getTodayKey()) {
-  if (!goalPresentOnDate(goal,dateKey)) return {state:"off",label:goal.archivedAt&&goal.archivedAt<=dateKey?"האתגר הסתיים":"מתחיל מחר"};
+  if (!goalPresentOnDate(goal,dateKey)) return {state:"off",label:goal.archivedAt&&goal.archivedAt<=dateKey?"הסתיים":"מתחיל מחר"};
   if (!isGoalRequiredOnDate(goal,dateKey)) return {state:"off",label:"יום מנוחה"};
-  if (!limitReported(goal,dateKey)) return {state:"unreported",label:"טרם דווח"};
-  const amount=Number(goal.records[dateKey]),target=goalTargetOnDate(goal,dateKey);
-  if (amount>target) return {state:"failed",label:"נחרגה המגבלה"};
-  return {state:"pending",label:"בתחום המגבלה · עד חצות"};
+  if (!isGoalSuccessOnDate(goal,dateKey)) return {state:"failed",label:"נכשל"};
+  return {state:"pending",label:"תקין"};
 }
-
+function changeLimitCount(id,delta,expectedDay=getTodayKey()) {
+  const goal=goals.find(g=>g.id===id);
+  if (!goal || !isLimitGoal(goal) || !goalPresentOnDate(goal,getTodayKey()) || !isGoalRequiredToday(goal) || expectedDay!==getTodayKey()) return false;
+  setTodayValue(id,Math.max(0,Math.min(99999,getTodayValue(goal)+delta)));
+  return true;
+}
 function renderLimitHomeCard(goal,grid) {
   const today=getTodayKey(),status=limitStatus(goal,today);
   const card=document.createElement("article");
@@ -5009,32 +5047,27 @@ function renderLimitHomeCard(goal,grid) {
   card.dataset.goalId=goal.id;
   card.dataset.homeItemKey=getHomeItemKey("goal",goal.id);
   if(isReorderMode&&draggedGoalId===card.dataset.homeItemKey)card.classList.add("reorder-card","dragging-card");
-  const value=limitReported(goal,today)?String(getTodayValue(goal)):"—";
   const target=goalTargetOnDate(goal,today);
-  card.innerHTML='<div class="goal-title"><h2>'+escapeHtml(goal.title)+'</h2><small class="lu-limit-status">'+escapeHtml(status.label)+'</small></div><div class="lu-limit-count"><b>'+value+'</b><small> / '+target+'</small></div><button type="button" class="home-goal-action lu-limit-action" aria-label="עדכון כמות">✎</button>';
+  card.innerHTML='<div class="goal-title"><h2>'+escapeHtml(goal.title)+'</h2><small class="lu-limit-status">'+escapeHtml(status.label)+'</small></div><div class="lu-limit-count"><b>'+getTodayValue(goal)+'</b><small> / '+target+'</small></div><button type="button" class="home-goal-action lu-limit-action" aria-label="הוסף 1" '+(status.state==="off"?"disabled":"")+'>+</button>';
   const open=()=>{if(Date.now()>=suppressClickUntil&&!isReorderMode)openGoal(goal.id);};
-  card.querySelector("button").addEventListener("click",e=>{e.stopPropagation();open();});
+  card.querySelector("button").addEventListener("click",e=>{
+    e.stopPropagation();if(isReorderMode||Date.now()<suppressClickUntil)return;
+    if(changeLimitCount(goal.id,1,today)){renderHome();applyGeneralBackground();}
+  });
   card.addEventListener("click",open);
   setupCardReorderHandlers(card,{id:getHomeItemKey("goal",goal.id)});
   grid.append(card);
 }
-
 function openLimitGoal(goal,addToHistory=true) {
   currentGoalId=goal.id;
   applyGeneralBackground();
-  const today=getTodayKey(),status=limitStatus(goal,today),required=isGoalRequiredToday(goal);
-  const value=limitReported(goal,today)?String(getTodayValue(goal)):"";
-  const target=goalTargetOnDate(goal,today);
-  $("goalDetails").innerHTML='<div class="detail-card modern-goal-card lu-limit-detail lu-limit-'+status.state+'"><header class="simple-goal-header"><div class="goal-heading-text"><h1>'+escapeHtml(goal.title)+'</h1><p class="goal-type-label">הימנעות / מגבלה יומית</p>'+(goal.description?'<p class="goal-description">'+formatDescription(goal.description)+'</p>':'')+'</div></header><section class="lu-limit-detail-body"><div class="lu-limit-state"><span>⏳</span><strong>'+escapeHtml(status.label)+'</strong></div><p>מקסימום יומי: <strong>'+target+'</strong></p><p>ההצלחה נקבעת רק בחצות. יש לדווח את הסכום הכולל בפועל, כולל 0. הדיווח ידני; האפליקציה אינה מודדת זמן מסך.</p>'+ (required?'<form id="luLimitReportForm"><label for="luLimitAmount">הכמות המצטברת היום</label><input id="luLimitAmount" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="0" value="'+value+'" required><button type="submit" class="lu-main-btn">שמור דיווח</button></form>':'<p>אין צורך לדווח היום.</p>')+'</section></div><button type="button" class="goal-camera-button" id="openGoalGalleryButton" aria-label="גלריה">📷</button>';
+  const today=getTodayKey(),status=limitStatus(goal,today),required=status.state!=="off";
+  const value=getTodayValue(goal),target=goalTargetOnDate(goal,today);
+  $("goalDetails").innerHTML='<div class="detail-card modern-goal-card lu-limit-detail lu-limit-'+status.state+'"><header class="simple-goal-header"><div class="goal-heading-text"><h1>'+escapeHtml(goal.title)+'</h1><p class="goal-type-label">הימנעות</p>'+(goal.description?'<p class="goal-description">'+formatDescription(goal.description)+'</p>':'')+'</div></header><section class="lu-limit-detail-body"><div class="lu-limit-state"><strong>'+(status.state==="pending"?"✓ ":status.state==="failed"?"✕ ":"")+escapeHtml(status.label)+'</strong></div><div class="lu-live-limit-counter"><strong>'+value+'</strong><span> / '+target+'</span></div>'+(required?'<div class="lu-limit-controls"><button type="button" id="luLimitMinus" aria-label="הפחת 1" '+(value===0?"disabled":"")+'>−</button><button type="button" id="luLimitPlus" aria-label="הוסף 1">+</button></div>':'')+'</section></div><button type="button" class="goal-camera-button" id="openGoalGalleryButton" aria-label="גלריה">📷</button>';
   showScreen("goalScreen",addToHistory);
   on("openGoalGalleryButton","click",()=>openGoalGallery(goal.id));
-  on("luLimitReportForm","submit",e=>{
-    e.preventDefault();
-    const field=$("luLimitAmount"),amount=Number(field.value);
-    if(!field.value.trim()||!Number.isInteger(amount)||amount<0||amount>99999){alert("הזן מספר שלם בין 0 ל־99999");return;}
-    if(getTodayKey()!==today){openGoal(goal.id,false);alert("יום חדש התחיל. יש להזין את הכמות של היום.");return;}
-    setTodayValue(goal.id,amount);
-    openGoal(goal.id,false);
+  for(const [id,delta] of [["luLimitMinus",-1],["luLimitPlus",1]])on(id,"click",()=>{
+    changeLimitCount(goal.id,delta,today);openGoal(goal.id,false);
   });
 }
 
@@ -5669,6 +5702,7 @@ function prepareAdminScreen() {
 
   if (isAdminUnlocked) {
     renderAdminUsers();
+    window.levelupRenderReminderAdmin?.();
   }
 }
 
@@ -5694,6 +5728,7 @@ async function handleAdminLogin(event) {
   }
 
   isAdminUnlocked = true;
+  adminSessionPassword = enteredPassword;
   prepareAdminScreen();
 }
 
@@ -5712,6 +5747,7 @@ async function saveNewAdminPassword(event) {
 
   try {
     await updateAdminPassword(newPassword);
+    adminSessionPassword = newPassword;
     passwordInput.value = "";
     alert("הסיסמה עודכנה");
   } catch (error) {
@@ -5905,7 +5941,7 @@ function setGoalType(type, label) {
     $("goalTargetInput").required = true;
     $("goalTargetInput").min = type==="limit"?"0":"2";
     $("goalTargetInput").max = type==="limit"?"9999":"999";
-    $("goalTargetWrapper").querySelector("label span").textContent=type==="limit"?"מקסימום יומי (0 = הימנעות מלאה)":"יעד";
+    $("goalTargetWrapper").querySelector("label span").textContent=type==="limit"?"מקסימום יומי":"יעד";
     $("goalTargetInput").value = "";
   } else {
     $("goalTargetWrapper").classList.add("hidden");
@@ -6109,7 +6145,7 @@ function addGoal(event) {
     target: target,
     description: description,
     importance: 3,
-    createdAt: type==="limit"?nextDateKey():getTodayKey(),
+    createdAt: getTodayKey(),
     activeDays: getSelectedDaysFromPicker("goalSchedulePicker"),
     records: {}
   };
@@ -6118,6 +6154,7 @@ function addGoal(event) {
   getDailyCoinState();
   goals.push(newGoal);
   saveGoals(goals);
+  updateDailyCoins();
   syncPlayer();
   applyGeneralBackground();
 
@@ -6257,7 +6294,7 @@ async function deleteCurrentGoal() {
     closeDeleteConfirm();
     syncPlayer();
     showScreen("homeScreen");
-    alert("אתגר ההימנעות יוסר ממחר. היום וההיסטוריה נשמרים.");
+    alert("האתגר יוסר מחר.");
     return;
   }
   
@@ -6589,4 +6626,5 @@ if ("serviceWorker" in navigator) {
       });
   });
 }
+
 
